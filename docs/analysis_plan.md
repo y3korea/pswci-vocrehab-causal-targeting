@@ -212,10 +212,59 @@ Everything above this heading is the plan as written before outcome modelling (n
    EconML tree; in-sample policy values (to show optimism); omitted-variable-bias bounds evaluated at the
    strength of each benchmark covariate; Kish effective sample size of the survey weights; for cohort 1 a subset
    of sensitivity analyses (S1 random forest, S2, S3, S6, S8).
-5. The brief quoted a crude cohort-2 contrast of 62.8% vs 76.4%; the data give 62.8% (users) vs 69.4%
+5. A planning note quoted a crude cohort-2 contrast of 62.8% vs 76.4%; the data give 62.8% (users) vs 69.4%
    (non-users). The data values are reported.
 6. The pipeline was run twice with identical seeds; the second run only added the benchmark-strength bounds and
    weight diagnostics listed in item 4, and all other outputs were identical to machine precision. All reported numbers come from the second run (see run_log.txt).
 7. Working title refined to "Heterogeneity in the Employment Effects of Vocational Rehabilitation After
    Occupational Injury: Causal Forests, Policy Learning and Cross-Cohort Validation in Two National Cohorts",
    because no robust heterogeneity was found.
+
+
+## 9. Amendments (dated 2026-10-10, evening; after an internal pre-submission review using four AI-simulated reviewers)
+
+These changes were made after all first-version results had been seen; they are therefore post hoc and are reported as such.
+1. Primary population: workers with a disability grade (grades 1-14), because positivity fails among workers without a
+   grade (cohort 2: 13 users among 582). Grades 1-12 (statutory training eligibility, IACI Act Art. 72; Decree Art. 68)
+   is a sensitivity population; all workers are reported for comparison.
+2. Estimands reported side by side: ATE, ATT and overlap-weighted ATO; trimming to [0.05, 0.95] and [0.1, 0.9].
+3. Nuisance learning: short-stacking of LightGBM, random forest, ridge-logistic (one-hot) and intercept-only learners by
+   out-of-fold log-loss replaces the single LightGBM learner; the L1-logistic sensitivity learner (degenerate: no
+   covariates selected, penalised intercept) is dropped. Learner diagnostics are reported against an intercept-only baseline.
+4. Heterogeneity inference: CDDF main/auxiliary sample splitting (100 splits), medians of per-split 97.5% intervals
+   (nominal 95%) and doubled p-values replace K-fold out-of-fold predictions with median 95% intervals (nominally 90%).
+   Sex and marital status are excluded from the effect model.
+5. Transport test in both directions with covariate-shift diagnostics (cohort classifier, importance-weighted BLP);
+   the cohort 3 -> 2 direction is exploratory.
+6. Policy learning: unconstrained depth-2 policy trees (which would withhold statutory benefits) are replaced by
+   capacity-constrained prioritisation, TOC(q) for q = 5, 10, 20%; trees are kept in the supplement only as an
+   illustration of overfitting (bootstrap root-split frequencies, nested cross-fitted value).
+7. Semi-synthetic simulation (size, power and optimism of the tests at the observed sample sizes).
+8. Equivalence analysis with a smallest effect size of interest of 5 pp (TOST) per cohort and for the pooled estimate.
+9. Job attachment L (not with the injury employer at wave 1; cohort 2 also F001001 and its pre-extraction version) as
+   confounder-or-mediator sensitivity analysis and OVB benchmark; original-employer outcome with and without L.
+10. Treatment composition (self-reported KCOMWEL training, work-ability evaluation, employer-side support in cohort 3);
+    cohort-3 analyses excluding employer-supported controls and an exploratory employer-support contrast.
+11. Dynamic profile (waves 1-5 in cohort 2, waves 1-2 in cohort 3) with IPCW; alternative treatment definition (use by
+    the November-2019 extraction, wave-3 outcome); covariate sets without care duration and administrative-only.
+12. Indicator-level balance; disability grades 1-3 and 4-7 merged in Table 1 (complementary disclosure).
+13. "Pre-specified" is no longer used; the plan is described as written before outcome modelling but not registered.
+
+
+## 10. Amendments (dated 2026-10-11; post hoc, after all version-2 results had been seen)
+
+1. Wording: the words "pre-specified" in the original headings above (title line, §0 "Consequences for the design",
+   §4.3 "Pre-specified effect modifiers", §4.5 "Replication success criterion") are to be read as "planned before outcome
+   modelling (not registered)". The original text is left unchanged. "The brief" in the status line refers to the internal
+   project instructions and shared data documentation, which are not part of the public record.
+2. Added descriptive analyses: original-employer outcome with and without job attachment L, employment with L, and IPCW for
+   wave-2 non-response, all in the population of all workers (including those without a disability grade), for comparison
+   with the eligible-population results; attrition counts by service use.
+3. Added a budget-neutral comparison with the current allocation: the mean effect among the workers ranked highest by the
+   causal forest, in a share equal to the current share of users, minus the effect on the treated (current users);
+   computed on the main halves of the within-cohort splits and in the target cohort of the transport test.
+4. The illustrative cohort-2 policy tree is also applied to cohort 3 (value relative to serving none), reported only to
+   show whether its in-sample value transports.
+5. The heterogeneity tests examined in the manuscript are four BLP calibration tests (cohort 2 and cohort 3 within cohort;
+   cohort 2 -> 3 planned and cohort 3 -> 2 post hoc transport), with GATES, AUTOC and TOC as descriptive companions; the six
+   planned effect modifiers are Holm-adjusted within each cohort (12 tests in total). This multiplicity is reported.
