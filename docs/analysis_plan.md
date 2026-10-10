@@ -268,3 +268,30 @@ These changes were made after all first-version results had been seen; they are 
 5. The heterogeneity tests examined in the manuscript are four BLP calibration tests (cohort 2 and cohort 3 within cohort;
    cohort 2 -> 3 planned and cohort 3 -> 2 post hoc transport), with GATES, AUTOC and TOC as descriptive companions; the six
    planned effect modifiers are Holm-adjusted within each cohort (12 tests in total). This multiplicity is reported.
+
+
+## 11. Correction note and amendments (dated 2026-10-11, about 07:30 KST; post hoc, after the version-3 results and a second internal pre-submission review with AI-simulated reviewers)
+
+Correction note (provenance, stated as found):
+- Amendment 8, item 5 was edited in place on 2026-10-10 after its first commit: the committed text (17c3580) began
+  "The brief quoted a crude cohort-2 contrast ..."; it was changed to "A planning note quoted ...". The original wording is
+  restored here for the record: "5. The brief quoted a crude cohort-2 contrast of 62.8% vs 76.4%; the data give 62.8%
+  (users) vs 69.4% (non-users). The data values are reported." Amendment 10's statement that the original text is unchanged
+  applies to the plan above section 8 only. No amendment is edited in place from now on.
+- Amendments 9 and 10 first appear in the repository in commit 5e25e98 (2026-10-11 06:49 KST). The dates written in their
+  headings (2026-10-10 evening; 2026-10-11) rest on run_log.txt and file times, not on a commit. This amendment is committed
+  before the analyses it announces are run.
+
+Amendments (all post hoc):
+1. Terminology: the primary population is called "workers with a disability grade (grades 1-14)", an overlap (positivity)
+   restriction chosen after the first analysis (amendment 9.1), not an eligibility definition.
+2. Heterogeneity p-values: the plan specified a two-sided BLP test (section 4.3); version 2 switched to one-sided p for the
+   BLP slope, AUTOC and TOC. Both are now reported for the BLP slope.
+3. Added analyses: (a) inverse-variance pooled estimate and TOST for the grades 1-12 sensitivity population; (b) a
+   balance-enforcing reweighting sensitivity analysis (entropy-balancing weights on the Table-1 indicators combined with the
+   stacked outcome models); (c) job attachment measured as separation from the injury employer dated before the April-2018
+   extraction (cohort 2) as the main-text version of L, including the original-employer outcome, with the share of
+   separations that predate the extraction; (d) seed sensitivity of both transport directions (8 forest seeds) and a BLP
+   slope adjusted for age group; (e) the illustrative policy tree's value relative to random allocation of the same share
+   (nested cross-fitting and cohort 3); (f) a reduced but faithful simulation check of the within-cohort test with the
+   analysed procedure (100 splits, 1,000 trees, full nuisance learners; 20 null and 20 non-null replicates at SD 10 pp).
