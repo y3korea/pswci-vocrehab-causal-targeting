@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Heterogeneous effects of vocational rehabilitation services on employment after occupational injury: causal forests and policy learning in two national cohorts (analysis code)"
+authors:
+  - family-names: "[Author 1 surname]"
+    given-names: "[Author 1 given name]"
+  - family-names: "[Author 2 surname]"
+    given-names: "[Author 2 given name]"
+version: 0.1.0
+date-released: 2026-10-10
+license: MIT
+repository-code: "[repository URL — to be inserted]"

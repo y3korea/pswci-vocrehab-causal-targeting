@@ -1,0 +1,221 @@
+# Pre-specified analysis plan — KSCI_P2_CausalForest_VocRehab
+
+Status: written 2026-10-10 BEFORE any outcome model was fitted. Only treatment counts, covariate
+missingness, treatment-by-covariate cross-tabulations (no outcomes) and the crude descriptive
+comparisons already listed in the brief/harmonization notes had been inspected. Any later deviation
+is logged at the end of this file and reported in the manuscript.
+
+Working title: *Heterogeneous Effects of Vocational Rehabilitation Services on Employment After
+Occupational Injury: Causal Forests and Policy Learning in Two National Cohorts* (PSWCI).
+
+---------------------------------------------------------------------------------------------------
+## 0. What the treatment variable is and when it is recorded (established from documentation)
+
+Sources read: cohort-1 user guides (1st wave guide; 4th and 5th wave guides, text-extractable),
+cohort-2 user guides for 2019–2022 (2nd–5th waves; the 2018 1st-wave guide has broken font
+encoding), the 2023 cohort-3 user guide, the 2023 cohort-3 questionnaire, and the codebooks.
+
+| | Cohort 1 | Cohort 2 | Cohort 3 |
+|---|---|---|---|
+| Source | KCOMWEL administrative records | same | same |
+| Content of `jobservice` | return-to-work subsidy (직장복귀지원금), workplace-adaptation training cost (직장적응훈련비), rehabilitation exercise cost (재활운동비), vocational training, start-up support, work-readiness test/work-ability evaluation, "Naeil-chatgi" (tomorrow-finding) service | >=1 of 6: vocational training, work-ability strengthening programme, work-ability evaluation, support counselling (purpose: return to work), private job placement, WorkNet job-seeking registration | >=1 of: vocational training, work-ability strengthening/evaluation, support counselling (RTW), private job placement, WorkNet job-seeking registration, job fairs, linkage to public employment agencies. Employer-side RTW subsidies are a SEPARATE flag (`ownerservice`) |
+| Reference date of the flag used here (wave-1 row) | 31 Dec 2012 (end of the care-closure year), fixed for all waves | Cumulative use up to the data-extraction date. Waves 2–5 were re-extracted each November (2019.11 … 2022.11). The wave-1 value is most plausibly the April-2018 sampling-frame extraction (all other wave-1 administrative variables are dated 2018.4; service use was an implicit stratifier of the frame) — the 2018 guide that would confirm this is unreadable | April 2023 (explicit in the 2023 guide), i.e. before wave-1 field work (21 Aug – 26 Nov 2023) |
+| Interview window | waves Aug–Oct each year (2013–2017) | Aug–Oct 2018 (W1), Aug–Oct 2019 (W2) … | Aug–Nov 2023 (W1), 2024 (W2) |
+| Users at wave 1 / among wave-2 respondents | 283 / 265 | 317 / 298 | 824 / 765 |
+| Wave-1 non-users flagged as users by the wave-2 extraction ("late users") | 0 (flag fixed) | 152 | 60 |
+| Role in sampling | explicit stratum with forced over-allocation of users | implicit stratifier (sort variable); explicit strata = disability grade × sex × age | explicit stratum (disability grade × service use × age; square-root allocation over-represents users) |
+
+Consequences for the design (pre-specified):
+1. **Treatment** A = wave-1 administrative `jobservice` flag (`svc_job` in the harmonized file,
+   broadcast from the wave-1 row). It records *any* use of the vocational-rehabilitation (VR) bundle
+   between injury and the extraction date. Exact service dates are not released.
+2. **Timing assumption (stated explicitly in the manuscript):** services were delivered during or
+   after medical care and before the wave-1 interview; the flag therefore precedes the wave-2
+   outcome by >=1 year in all cohorts. For cohort 3 this is documented (extraction 2023.4 <
+   W1 interview). For cohort 2 it rests on the inference that the wave-1 flag is the 2018.4 frame
+   extraction; even if it were the November-2018 extraction, it still precedes the wave-2 interview
+   (Aug–Oct 2019).
+3. Control-group contamination: wave-1 non-users who start services before the wave-2 outcome are
+   analysed as controls (an "early use vs. no early use" contrast); a sensitivity analysis removes
+   them (S9).
+4. Cohort 1 is a **secondary** replication only: its flag includes employer-side return-to-work
+   subsidies that are paid *because* the worker returned to the original job, so treatment is
+   partly defined by the outcome; it also lacks injury region/type and commuting injuries.
+5. The bundle includes WorkNet job-seeking registration, which marks people who were job seekers at
+   some point after care closure. This is the main source of confounding by indication; it is not
+   removable with the available data and is addressed by the sensitivity analyses in §6.
+
+---------------------------------------------------------------------------------------------------
+## 1. Populations
+
+* **Primary (discovery) cohort: cohort 2.** Wave-1 participants (n = 3,294) with employment
+  observed at wave 2 (n = 2,965; treated n = 298).
+* **Replication cohort: cohort 3.** Wave-1 participants (n = 3,691) with wave-2 employment observed
+  (n = 3,341; treated n = 765).
+* **Secondary replication: cohort 1** (n = 1,803 with wave-2 outcome; treated n = 265); see §0.4.
+
+## 2. Outcomes
+
+* **Primary:** employed at wave 2 (`employed`, from `emp3 == 1`; survey definition = worked >=1 h
+  for pay in the reference week, unpaid family work >=18 h, or temporarily absent from a job).
+* **Secondary:** (a) return to the original (pre-injury) employer at wave 2 (`rtw_original`,
+  `emp6 == 1`); (b) cohort 2 only: sustained employment = employed at every one of waves 2–5, and
+  (c) number of employed waves among waves 2–5 (0–4), both among participants observed at all four
+  waves.
+* **Negative-control (placebo) outcomes** (§6, S5): log pre-injury monthly wage (cohorts 2 and 3;
+  raw C021001 / C026001; pre-treatment by definition, not in the adjustment set, shares the
+  socio-economic confounding structure of employment); cohort 3 only: pre-injury chronic disease
+  (`preinj_chronic`).
+
+## 3. Adjustment set (pre-treatment only)
+
+female; age group (4); education (1–5); married at the time of injury (raw A002001 in cohorts
+2–3, A003001 in cohort 1; added by own code); occupational disease; commuting injury (cohorts 2–3);
+injury region (7 categories, cohorts 2–3); injury type grouped into 6 categories (fracture,
+low-back/musculoskeletal disease, amputation, rupture/laceration, internal-organ incl.
+cerebro-cardiovascular, other; cohorts 2–3); care duration (1–6); job tenure at injury (1–14);
+disability-grade category (1–6); firm size (1–6); union present; employment status at injury
+(regular / temporary / daily / self-employed, one-hot); industry (4, one-hot); pre-injury poor health.
+
+NOT adjusted (possible mediators or co-treatments): wave-1 employment, health, pain, exercise,
+work ability; other service flags (`svc_soc`, `svc_med`, `svc_owner`) — they are recorded at the
+same administrative extraction as the treatment and are not clearly pre-treatment.
+`work_ability_postcare` (recalled work ability right after care closure) only in sensitivity S12.
+
+Missing covariates (union 0.7% in cohort 2; firm size 1.5% and union 1.8% in cohort 3): primary
+analysis = single mode imputation plus a missing indicator; complete-case analysis in S7.
+
+## 4. Primary estimation
+
+### 4.1 Average effects
+* **DoubleML interactive regression model (IRM)** (Chernozhukov et al. 2018): ATE and ATT (`ATTE`),
+  5-fold cross-fitting, 10 repeated sample splits (median aggregation), propensity clipping at
+  0.02/0.98 (`trimming_threshold = 0.02`).
+  - Primary learner: LightGBM (classifier for both nuisances; fixed hyper-parameters, no tuning on
+    outcomes: 400 trees, learning rate 0.02, 15 leaves, min_child_samples 20, subsample 0.8,
+    colsample 0.8, L2 = 1.0).
+  - Alternative learner: random forest (500 trees, min_samples_leaf 10, max_features "sqrt").
+* **AIPW** (own implementation; same LightGBM nuisances, 5-fold × 10 repetitions; nuisance
+  predictions averaged over repetitions; influence-function SE). The AIPW doubly robust (DR) scores
+  Γi are re-used for all heterogeneity and policy analyses below so that all downstream estimates
+  share one set of cross-fitted nuisances.
+* Reported: risk differences in percentage points with 95% CI; the naive (unadjusted) difference
+  for contrast.
+
+### 4.2 Diagnostics
+Cross-fitted propensity distributions by group (plots); proportion of units outside [0.02, 0.98] and
+[0.05, 0.95]; covariate balance as absolute standardized mean differences (SMD) before and after
+ATE-IPW weighting (target |SMD| < 0.10); learner performance: propensity AUROC and log-loss,
+outcome-model log-loss and Brier score (RMSE), all out-of-fold.
+
+### 4.3 Heterogeneity (CATE)
+* **Causal forest**: `econml.dml.CausalForestDML` (honest, 2,000 trees, min_samples_leaf 10,
+  max_samples 0.45, LightGBM nuisances with cv = 5, `discrete_treatment=True`,
+  `discrete_outcome=True`), X = full adjustment set.
+* **Out-of-fold CATE predictions** τ̂(-k)(x): 5-fold sample splitting, forest trained on 4 folds and
+  predicted on the 5th; repeated over 10 random splits.
+* **Tests** (Chernozhukov–Demirer–Duflo–Fernández-Val generic-ML inference, using the DR scores):
+  - **BLP / calibration**: OLS of Γi on 1 and (τ̂i − mean τ̂) with HC3 SEs; β2 > 0 ⇒ detectable,
+    calibrated heterogeneity (primary heterogeneity test, two-sided α = 0.05). Point estimates,
+    CIs and p-values aggregated over the 10 splits by the median (p-value reported as
+    min(1, 2 × median p), CDDF adjustment).
+  - **GATES**: mean Γ within quintiles of τ̂ (within each split), Q5 − Q1 difference.
+  - **RATE**: targeting operator characteristic (TOC) curve, AUTOC and Qini coefficient, SE by
+    bootstrap (500 resamples of units, predictions held fixed).
+* **Pre-specified effect modifiers** (only six; groups fixed before outcome analysis using the
+  treated counts): age group (<=39 / 40s / 50s / >=60); disability grade (1–7 / 8–9 / 10–12 /
+  13–14 or none); firm size (<10 / 10–99 / >=100 employees); employment status (regular /
+  non-regular); occupational disease (no / yes); injury region (upper limb / lower limb / spine /
+  other). Subgroup ATE = mean Γ within level (95% CI); omnibus heterogeneity test = Wald test of
+  equality of level means (HC3); Holm correction over the 6 modifiers. Subgroups with < 20 treated
+  are flagged as unstable; cells with n < 5 suppressed.
+
+### 4.4 Policy learning
+* Depth-2 policy tree (`econml.policy.PolicyTree`, max_depth 2, min_samples_leaf 150) fitted to the
+  DR rewards (Γ0i, Γ1i) of cohort 2 using only administratively available features: age group,
+  female, education, disability-grade category, care duration, occupational disease, commuting,
+  injury region (one-hot), firm size, job tenure, employment status (one-hot), industry (one-hot).
+* **Policy value in cohort 2 by cross-fitting**: tree learned on 4 folds, applied to the held-out
+  fold, 10 random splits; reported quantities: V(π) − V(treat none) = mean[π(Xi)Γi], V(π) −
+  V(treat all) = −mean[(1−π(Xi))Γi], and gain over a random rule treating the same fraction; 95% CI
+  from the held-out influence values (median across splits). No cost of services is assumed
+  (limitation stated).
+* Final tree = tree fitted on all of cohort 2 (reported as a figure).
+
+### 4.5 Cross-cohort replication (cohort 2 → cohort 3)
+* Covariates are harmonized identically in both cohorts. The full-sample cohort-2 causal forest
+  predicts τ̂_c2(x) for cohort-3 participants; evaluation uses cohort-3 DR scores (own cross-fitted
+  nuisances within cohort 3): BLP β2, GATES by cohort-3 quintiles of τ̂_c2, AUTOC/Qini (bootstrap).
+  Replication success criterion (pre-specified): β2 > 0 with one-sided p < 0.05 in cohort 3, or
+  equivalently AUTOC > 0.
+* The final cohort-2 policy tree is applied to cohort 3; its value relative to treat-none/treat-all
+  and the effect in the recommended vs. non-recommended groups are estimated with cohort-3 DR scores.
+* Cohort 3 also gets its own ATE/ATT (DoubleML, AIPW) and its own internal heterogeneity analysis
+  (secondary).
+* Cohort 1 (secondary): ATE/ATT and pre-specified modifier GATEs (no injury region); the cohort-2
+  forest cannot be transported because cohort 1 lacks injury region/type.
+
+## 5. Survey design, missing outcomes, multiplicity
+* Main estimates are unweighted (estimand: effect in the sampled population of each cohort).
+  Weighted prevalence of service use uses wave-1 cross-sectional weights. Weighted sensitivity
+  analysis S6 uses the wave-2 longitudinal weights (`wt_long` at wave 2, which also adjust for
+  attrition) in a weighted AIPW (weighted mean of DR scores; linearization SE ignoring strata/PSU,
+  which are not released for cohort 2).
+* Missing wave-2 outcome (cohort 2: 10.0%): complete-case on the outcome in the primary analysis;
+  inverse-probability-of-censoring weighting (IPCW; logistic model on the adjustment set and
+  treatment) in S8.
+* Multiplicity: one primary hypothesis (cohort-2 ATE on employment at wave 2) and one primary
+  heterogeneity hypothesis (cohort-2 BLP β2) plus the pre-specified replication test; the six
+  modifier tests are Holm-adjusted; secondary outcomes and all sensitivity analyses are
+  interpreted descriptively.
+
+## 6. Sensitivity analyses (all for the primary ATE in cohort 2; S1–S7 and S9–S12 also in cohort 3 where applicable)
+* S1 Learners: random forest; L1-penalized logistic regression (main effects).
+* S2 Overlap: clipping at 0.05/0.95; sample trimming to units with cross-fitted propensity in
+  [0.05, 0.95] (overlap population; estimand changes).
+* S3 Omitted-variable bias (Chernozhukov et al. 2022; DoubleML `sensitivity_analysis`): bounds for
+  cf_y = cf_d = 0.03 and ρ = 1; robustness values RV and RVa; benchmarking against observed
+  covariate groups (disability grade, care duration, age group).
+* S4 E-value for the risk-ratio transformation of the ATE (RR = (p0 + ATE)/p0, p0 = DR mean of Y0)
+  and for the CI limit closest to the null.
+* S5 Negative-control outcomes (log pre-injury wage; pre-injury chronic disease in cohort 3) with the
+  primary adjustment set — expected ATE ≈ 0.
+* S6 Survey-weighted AIPW (see §5).
+* S7 Complete-case covariates.
+* S8 IPCW for wave-2 attrition.
+* S9 Exclude late users (wave-1 non-users with a positive flag at the wave-2 extraction).
+* S10 Bundled services: (a) additionally adjust for concurrent social-rehabilitation use
+  (`svc_soc`); (b) restrict to persons without social-rehabilitation use.
+* S11 Extended adjustment for employer-side/labour-market attachment proxies measured at wave 1 but
+  referring to the injury/care period: relationship with employer maintained during care (cohort 2
+  B013001, cohort 3 B015001), who covered the job during care (cohort 2 B006001, cohort 3 B008001),
+  log pre-injury monthly wage. These may partly lie on the causal path (counselling during care),
+  so they are not in the primary set.
+* S12 Additional adjustment for recalled work ability right after care closure.
+
+## 7. Reporting
+STROBE (cohort) checklist; explicit causal assumptions (consistency under a bundled treatment with
+multiple versions, conditional exchangeability, positivity, no interference, MAR for attrition);
+DAG figure; seeds fixed (global seed 20261010); all numbers traceable to files in `05_results/`.
+
+## 8. Amendments (dated 2026-10-10; added after the outcome analyses)
+
+Everything above this heading is the plan as written before outcome modelling (not time-stamped or registered).
+
+1. Out-of-fold causal forests (heterogeneity tests, §4.3) used 1,000 trees per fold fit instead of 2,000 to keep
+   the 50 (cohort 2) + 25 (cohort 3) fits within the compute budget; the full-sample forest used 2,000 trees.
+2. Sensitivity refits that required new nuisance models (S1 L1-logistic, S5, S7, S9–S12) used 5 instead of 10
+   repeated cross-fitting splits (the plan did not specify the number).
+3. p-values of all median-aggregated out-of-fold statistics (BLP, GATES Q5−Q1, AUTOC) are reported doubled
+   (CDDF adjustment); the plan stated this explicitly only for the BLP slope.
+4. Additions not in the plan (reported as such): an exhaustive depth-2 policy search as a check of the greedy
+   EconML tree; in-sample policy values (to show optimism); omitted-variable-bias bounds evaluated at the
+   strength of each benchmark covariate; Kish effective sample size of the survey weights; for cohort 1 a subset
+   of sensitivity analyses (S1 random forest, S2, S3, S6, S8).
+5. The brief quoted a crude cohort-2 contrast of 62.8% vs 76.4%; the data give 62.8% (users) vs 69.4%
+   (non-users). The data values are reported.
+6. The pipeline was run twice with identical seeds; the second run only added the benchmark-strength bounds and
+   weight diagnostics listed in item 4, and all other outputs were identical to machine precision. All reported numbers come from the second run (see run_log.txt).
+7. Working title refined to "Heterogeneity in the Employment Effects of Vocational Rehabilitation After
+   Occupational Injury: Causal Forests, Policy Learning and Cross-Cohort Validation in Two National Cohorts",
+   because no robust heterogeneity was found.

@@ -1,0 +1,17 @@
+# Raw or derived PSWCI microdata must never be committed
+*.sav
+*.dta
+*.sas7bdat
+*.xlsx
+*.xls
+*.parquet
+*.csv.gz
+data/
+outputs/
+# person-level intermediate files
+*_person_level*
+*.npy
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
