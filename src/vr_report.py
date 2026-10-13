@@ -81,6 +81,14 @@ flat_csv("t_gates.csv", ["analysis", "group"], "gates")
 flat_csv("t_transport.csv", ["source", "target"], "tr")
 flat_csv("sim_operating_characteristics.csv", ["test", "sd_pp", "shape"], "sim")
 flat_csv("sim_null_method_comparison.csv", ["method"], "simcmp")
+flat_csv("simcheck_summary.csv", ["sd_pp"], "simcheck")
+flat_csv("t_transport_seeds.csv", ["source", "target", "seed_index"], "trseed")
+_sp = os.path.join(TAB, "sim_operating_characteristics.csv")
+if os.path.exists(_sp):          # Monte Carlo standard errors of the simulated rejection rates
+    for _, r in pd.read_csv(_sp).iterrows():
+        base = f"sim/{r.test}/{kstr(r.sd_pp)}/{r['shape']}"
+        for col in ("reject_blp", "reject_autoc"):
+            add(f"{base}/{col}_mcse", float(np.sqrt(r[col] * (1 - r[col]) / r.reps)), "sim_operating_characteristics.csv: sqrt(p(1-p)/reps)")
 b = pd.read_csv(os.path.join(TAB, "t_balance_indicators.csv"))
 for (c, pop), g in b.groupby(["cohort", "population"]):
     c = kstr(c)

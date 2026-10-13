@@ -263,6 +263,69 @@ def vs_current(G, tau, A, Y, nu, clip=0.02, level=0.95):
                 p1=float(stats.norm.sf(est / se)), share=float(qh), top_mean=float(m_top), att=float(t_att))
 
 
+def entropy_balance(Z, target, max_iter=5000, ridge=1e-6):
+    """Entropy-balancing weights for the rows of Z whose weighted means equal `target` (Hainmueller-type dual,
+    solved by L-BFGS on standardised, rank-reduced columns). A tiny ridge penalty on the dual keeps the solution
+    bounded when exact balance is infeasible (approximate balance). Returns normalised weights (sum 1) and the
+    maximum absolute standardised imbalance after weighting."""
+    Z = np.asarray(Z, float); t = np.asarray(target, float)
+    sd = Z.std(0); sd[sd == 0] = 1.0
+    C = (Z - t) / sd
+
+    def fg(lam):
+        a = C @ lam; m = a.max(); e = np.exp(a - m); w = e / e.sum()
+        return m + np.log(e.mean()) + 0.5 * ridge * lam @ lam, C.T @ w + ridge * lam
+    r = optimize.minimize(fg, np.zeros(C.shape[1]), jac=True, method="L-BFGS-B",
+                          options=dict(maxiter=max_iter, gtol=1e-12, ftol=1e-15))
+    a = C @ r.x; w = np.exp(a - a.max()); w /= w.sum()
+    return w, float(np.max(np.abs(C.T @ w)))
+
+
+def reduce_rank(Z, tol=1e-8):
+    """Indices of a linearly independent subset of the columns of Z (after centring), via pivoted QR."""
+    from scipy.linalg import qr
+    Zc = np.asarray(Z, float) - np.asarray(Z, float).mean(0)
+    _, R, piv = qr(Zc, mode="economic", pivoting=True)
+    d = np.abs(np.diag(R))
+    keep = piv[: int(np.sum(d > tol * (d[0] if len(d) else 1.0)))]
+    return sorted(keep.tolist())
+
+
+def balanced_aipw(I, A, Y, nu, min_count=5):
+    """ATE with entropy-balancing weights (each arm reweighted to the full-sample means of the indicator matrix I)
+    combined with the outcome models mu0, mu1 (augmented balancing weights). Indicators with fewer than `min_count`
+    ones in either arm are dropped (exact balance would be infeasible). SE from the estimated influence function,
+    treating the weights as fixed."""
+    I = np.asarray(I, float); A = np.asarray(A, int); Y = np.asarray(Y, float)
+    ok = [j for j in range(I.shape[1]) if min(I[A == 1, j].sum(), I[A == 0, j].sum(), (1 - I[A == 1, j]).sum(),
+                                               (1 - I[A == 0, j]).sum()) >= min_count]
+    Z = I[:, ok]; keep = reduce_rank(Z); Z = Z[:, keep]
+    t = Z.mean(0)
+    w1, imb1 = entropy_balance(Z[A == 1], t); w0, imb0 = entropy_balance(Z[A == 0], t)
+    m1, m0 = np.asarray(nu["mu1"]), np.asarray(nu["mu0"])
+    n = len(A)
+    W1 = np.zeros(n); W1[A == 1] = w1; W0 = np.zeros(n); W0[A == 0] = w0
+    tau = np.mean(m1 - m0) + np.sum(W1 * (Y - m1)) - np.sum(W0 * (Y - m0))
+    phi = (m1 - m0) - np.mean(m1 - m0) + n * W1 * (Y - m1) - n * W0 * (Y - m0)
+    se = phi.std(ddof=1) / np.sqrt(n)
+    return dict(est=float(tau), se=float(se), lo=float(tau - 1.96 * se), hi=float(tau + 1.96 * se),
+                p=float(2 * stats.norm.sf(abs(tau / se))), n_constraints=int(Z.shape[1]),
+                max_std_imbalance=float(max(imb1, imb0)), ess_treated=float(1 / np.sum(w1 ** 2)),
+                ess_control=float(1 / np.sum(w0 ** 2)))
+
+
+def blp_adjusted(G, tau, Zc, level=0.95):
+    """BLP slope of Gamma on the centred prediction, adjusting for covariates Zc (e.g. age-group indicators)."""
+    t = np.asarray(tau) - np.mean(tau)
+    Zc = np.asarray(Zc, float); Zc = Zc - Zc.mean(0)
+    D = sm.add_constant(np.column_stack([t, Zc]))
+    fit = sm.OLS(np.asarray(G), D).fit(cov_type="HC3")
+    z = stats.norm.ppf(0.5 + level / 2)
+    b, s = fit.params[1], fit.bse[1]
+    return dict(b2=float(b), b2_se=float(s), b2_lo=float(b - z * s), b2_hi=float(b + z * s),
+                b2_p1=float(stats.norm.sf(b / s)), b2_p=float(2 * stats.norm.sf(abs(b / s))))
+
+
 def ato(G, e_raw):
     h = np.asarray(e_raw) * (1 - np.asarray(e_raw)); G = np.asarray(G)
     est = np.sum(h * G) / h.sum()

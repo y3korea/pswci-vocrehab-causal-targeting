@@ -1,7 +1,7 @@
 """
-run_analysis.py (version 2) — PSWCI vocational-rehabilitation study: average effects in the eligible
-(graded) population, heterogeneity tests with CDDF-valid inference, cross-cohort transport test,
-capacity-constrained prioritisation, sensitivity analyses. Simulation study: vr_sim.py.
+run_analysis.py (version 3) — PSWCI vocational-rehabilitation study: average effects among workers with a
+disability grade, heterogeneity tests with CDDF-valid inference, cross-cohort transport test,
+capacity-constrained prioritisation, sensitivity analyses. Simulation: vr_sim.py, vr_sim_check.py.
 
 Environment: DATA_ROOT (required), PARQUET (optional), OUT_DIR (default ./outputs), QUICK=1 smoke test.
 Only aggregated results are written.
@@ -384,6 +384,9 @@ for c in (2, 3):
         frL2 = fit_scores(g, c, nrep=NREP_S, outcome="y_rtw2", extra_cols=["L_left"])
         add_ate(c, "graded", "rtw_original_w2", "AIPW (stacked) + L_left", "ATE", M.mean_ci(frL2["s"]["G"]), len(frL2["A"]),
                 int(frL2["A"].sum()))
+        frL3 = fit_scores(g, c, nrep=NREP_S, outcome="y_rtw2", extra_cols=["L_left_pre"])
+        add_ate(c, "graded", "rtw_original_w2", "AIPW (stacked) + L dated", "ATE", M.mean_ci(frL3["s"]["G"]), len(frL3["A"]),
+                int(frL3["A"].sum()))
     # exploratory: employment among workers no longer with the injury employer at wave 1 (re-employment)
     sep = g[g["L_notinj"] == 1].reset_index(drop=True)
     fsep = fit_scores(sep, c, nrep=NREP_S)
@@ -432,6 +435,37 @@ for c in (2, 3):
     put(f"c{c}/all/attrition", dict(n_wave1=int(len(RA)), n_wave2_outcome=int(RA.sum()), resp_users=float(RA[fullA["A"].values == 1].mean()),
                                     resp_nonusers=float(RA[fullA["A"].values == 0].mean()), ipcw_min=float(ipA.min()), ipcw_max=float(ipA.max())))
 log("all-worker original-employer and IPCW analyses done")
+
+# ---- post hoc additions (analysis plan, amendment 11) ----------------------------------------------------------
+def _sens_row(c, lab):
+    return [x for x in SENS_ROWS if x["cohort"] == c and x["analysis"] == lab][0]
+
+
+for key, (lab2, lab3) in (("grade1_12", ("Grades 1-12 only (statutory training eligibility)",) * 2),
+                          ("ATE_L", ("+ left injury employer before April 2018",
+                                     "+ job attachment L (not with injury employer at wave 1)"))):
+    rows_ = [_sens_row(2, lab2), _sens_row(3, lab3)]
+    pl = M.pooled(rows_); put(f"pooled/{key}", pl); put(f"pooled/{key}_tost", M.tost(pl["est"], pl["se"], MARGIN))
+    for c, r in zip((2, 3), rows_):
+        put(f"c{c}/graded/tost_{key}", M.tost(r["est"], r["se"], MARGIN))
+EB = {}
+for c in (2, 3):
+    fs = CACHE[(c, "graded")]
+    Ib = M.indicator_frame(fs["o"])
+    rb = M.balanced_aipw(Ib.values, fs["A"], fs["Y"], fs["nu"])
+    EB[c] = rb; put(f"c{c}/graded/entropy_balance", rb)
+    add_sens(c, "Entropy-balancing weights + stacked outcome models", rb, len(fs["A"]), int(fs["A"].sum()),
+             note=f"constraints={rb['n_constraints']}; max standardised imbalance={rb['max_std_imbalance']:.1e}")
+pl = M.pooled([EB[2], EB[3]]); put("pooled/ATE_eb", pl); put("pooled/ATE_eb_tost", M.tost(pl["est"], pl["se"], MARGIN))
+pl = M.pooled([EB[2], [r for r in ATE_ROWS if r["cohort"] == 3 and r["population"] == "graded" and r["method"] == "AIPW (stacked)"
+                       and r["estimand"] == "ATE" and r["outcome"] == "employed_w2"][0]])
+put("pooled/ATE_eb2_primary3", pl); put("pooled/ATE_eb2_primary3_tost", M.tost(pl["est"], pl["se"], MARGIN))
+d2 = F[2]; left = (d2["L_left"] == 1).values; usr = (d2["A"] == 1).values; grd = (d2["graded"] == 1).values
+pre = (d2["L_left_pre"] == 1).values; dated = (d2["left_year"].notna() & d2["left_month"].between(1, 12)).values
+put("c2/L_dating", dict(n_left=int(left.sum()), share_pre=float(pre[left].mean()), share_dated=float(dated[left].mean()),
+                        n_left_users=int((left & usr).sum()), share_pre_users=float(pre[left & usr].mean()),
+                        n_left_graded=int((left & grd).sum()), share_pre_graded=float(pre[left & grd].mean())))
+log("post hoc pooled, entropy-balancing and L-dating analyses done")
 for c in (1,):
     g = POP[(1, "graded")]
     f1 = fit_scores(g, 1, nrep=NREP_S)
@@ -489,6 +523,9 @@ for src, tgt, Xs, Xt, wimp in ((2, 3, X2cf, X3cf, w_3to2), (3, 2, X3cf, X2cf, w_
     cf.fit(fs_s["Y"].astype(int), fs_s["A"], X=Xs.values)
     out, gat, tau = M.transport(cf, Xt.values, SC[tgt]["G"], SC[tgt]["A"], w=wimp, boot=500, seed=SEED,
                                 Y_target=SC[tgt]["Y"], nu_target=SC[tgt]["nu"])
+    _age = pd.get_dummies(SC[tgt]["o"]["age_grp"].astype(int), prefix="age", drop_first=True).astype(float).values
+    ba = M.blp_adjusted(SC[tgt]["G"], tau, _age)
+    out.update(blp_b2_ageadj=ba["b2"], blp_b2_ageadj_lo=ba["b2_lo"], blp_b2_ageadj_hi=ba["b2_hi"], blp_b2_ageadj_p1=ba["b2_p1"])
     out.update(source=src, target=tgt); TR.append(out); put(f"transport/c{src}_to_c{tgt}", out)
     gat["cohort"] = tgt; gat["analysis"] = f"cohort {src} forest applied to cohort {tgt}"; GATES_ROWS.append(gat)
     imp = pd.DataFrame(dict(feature=Xs.columns, importance=cf.feature_importances_)).sort_values("importance", ascending=False)
@@ -501,6 +538,24 @@ for src, tgt, Xs, Xt, wimp in ((2, 3, X2cf, X3cf, w_3to2), (3, 2, X3cf, X2cf, w_
     prof = pd.DataFrame(dict(variable=It.columns, top20=It[top].mean().values, rest=It[~top].mean().values))
     prof["source"] = src; prof["target"] = tgt; PROF.append(prof)
     log(f"transport {src}->{tgt}: b2={out['blp_b2']:.3f} [{out['blp_b2_lo']:.3f},{out['blp_b2_hi']:.3f}] AUTOC={out['autoc']:.4f}")
+SEEDROWS = []
+for src, tgt, Xs, Xt in ((2, 3, X2cf, X3cf), (3, 2, X3cf, X2cf)):
+    fs_s = CACHE[(src, "graded")]
+    _age = pd.get_dummies(SC[tgt]["o"]["age_grp"].astype(int), prefix="age", drop_first=True).astype(float).values
+    for k in range(2 if QUICK else 8):
+        cfk = M.make_cf(SEED + 1000 + k, TREES_FULL, n_jobs=M.N_JOBS, cv=5)
+        cfk.fit(fs_s["Y"].astype(int), fs_s["A"], X=Xs.values)
+        tk = cfk.effect(Xt.values).ravel()
+        b = M.blp(SC[tgt]["G"], tk); ba = M.blp_adjusted(SC[tgt]["G"], tk, _age)
+        SEEDROWS.append(dict(source=src, target=tgt, seed_index=k, b2=b["b2"], b2_p1=b["b2_p1"], b2_p=b["b2_p"],
+                             b2_ageadj=ba["b2"], b2_ageadj_p1=ba["b2_p1"]))
+SD_ = pd.DataFrame(SEEDROWS); tocsv(SD_, "t_transport_seeds.csv")
+for (src, tgt), g_ in SD_.groupby(["source", "target"]):
+    put(f"transport/seeds_c{src}_to_c{tgt}", dict(b2_min=g_["b2"].min(), b2_max=g_["b2"].max(), p1_max=g_["b2_p1"].max(),
+                                                   p1_min=g_["b2_p1"].min(), ageadj_min=g_["b2_ageadj"].min(),
+                                                   ageadj_max=g_["b2_ageadj"].max(), ageadj_p1_min=g_["b2_ageadj_p1"].min(),
+                                                   ageadj_p1_max=g_["b2_ageadj_p1"].max(), n_seeds=len(g_)))
+log("transport seed sensitivity done")
 tocsv(pd.DataFrame(TR), "t_transport.csv"); tocsv(pd.concat(GATES_ROWS), "t_gates.csv")
 tocsv(pd.concat(PROF), "t_transport_profile_top20.csv")
 
@@ -522,7 +577,7 @@ for b in range(20 if QUICK else 100):
 freq = pd.Series(roots).value_counts().reset_index(); freq.columns = ["root_split_feature", "count"]
 tocsv(freq, "t_policytree_root_frequency.csv")
 # in-sample vs nested cross-fitted value of the greedy tree (vs treat none), nuisances refit within training folds
-vals_in, vals_cv = [], []
+vals_in, vals_cv, vals_rand = [], [], []
 pt_full = PolicyTree(max_depth=2, min_samples_leaf=150, honest=False, random_state=SEED)
 pt_full.fit(Xt.values, np.column_stack([g2["G0"], g2["G1"]]))
 pi_in = pt_full.predict(Xt.values)
@@ -535,7 +590,7 @@ def _desc(node, depth=0):
     return ([f"{pad}if {Xt.columns[t_.feature[node]]} <= {t_.threshold[node]:.2f}:"] + _desc(t_.children_left[node], depth + 1)
             + [f"{pad}else:"] + _desc(t_.children_right[node], depth + 1))
 with open(os.path.join(OUT, "tables", "t_policytree_illustration.txt"), "w") as fh:
-    fh.write("ILLUSTRATION OF OVERFITTING - NOT A RECOMMENDATION. Greedy depth-2 tree on all cohort-2 graded DR scores.\n")
+    fh.write("ILLUSTRATION ONLY (optimism and instability) - NOT A RECOMMENDATION. Greedy depth-2 tree on all cohort-2 DR scores of workers with a disability grade.\n")
     fh.write("\n".join(_desc(0)) + "\n")
 put("policytree/in_sample_share_treated", float(np.mean(pi_in)))
 put("policytree/in_sample_gain_vs_none", M.mean_ci(pi_in * g2["G"]))
@@ -556,15 +611,20 @@ for sp in range(3 if QUICK else 10):
         pi[te] = ptr.predict(Xt.values[te])
     vals_cv.append(M.mean_ci(pi * Gte, level=0.975))
     vals_cv[-1]["share_treated"] = float(pi.mean())
+    vals_rand.append(M.mean_ci((pi - pi.mean()) * Gte, level=0.975))
 put("policytree/nested_cv_gain_vs_none_median", float(np.median([v["est"] for v in vals_cv])))
 put("policytree/nested_cv_gain_vs_none_median_ci", dict(lo=float(np.median([v["lo"] for v in vals_cv])),
                                                         hi=float(np.median([v["hi"] for v in vals_cv])),
                                                         share_treated=float(np.median([v["share_treated"] for v in vals_cv]))))
 put("policytree/nested_cv_gain_vs_none_splits", [float(v["est"]) for v in vals_cv])
+put("policytree/nested_cv_gain_vs_random", dict(est=float(np.median([v["est"] for v in vals_rand])),
+                                                lo=float(np.median([v["lo"] for v in vals_rand])),
+                                                hi=float(np.median([v["hi"] for v in vals_rand]))))
 put("policytree/root_frequency", dict(zip(freq["root_split_feature"], freq["count"].astype(int))))
 pi3 = pt_full.predict(X3cf.reset_index(drop=True).values)
 put("policytree/c2tree_in_c3_share_treated", float(np.mean(pi3)))
 put("policytree/c2tree_in_c3_gain_vs_none", M.mean_ci(pi3 * SC[3]["G"]))
+put("policytree/c2tree_in_c3_gain_vs_random", M.mean_ci((pi3 - pi3.mean()) * SC[3]["G"]))
 put("policytree/c2tree_in_c3_effect_selected", M.mean_ci(SC[3]["G"][pi3 == 1]) if pi3.sum() > 1 else None)
 put("policytree/c2tree_in_c3_effect_not_selected", M.mean_ci(SC[3]["G"][pi3 == 0]) if (pi3 == 0).sum() > 1 else None)
 log("policy-tree instability done")

@@ -1,34 +1,32 @@
 # Cross-cohort evaluation of effect-based targeting of vocational rehabilitation (PSWCI)
 
-Analysis code for the manuscript *"Is There Exploitable Heterogeneity in the Employment Effects of Vocational
-Rehabilitation? A Cross-Cohort Causal Machine-Learning Evaluation in Two Korean National Panels"* (working title).
+Analysis code for the manuscript *"Do Machine-Learned Targeting Rules Transport? Cross-Cohort Evaluation of Vocational-Rehabilitation Targeting in Two Korean Workers' Compensation Panels"* (title confirmed by the authors).
 The manuscript text is written by the authors; this repository contains the analysis only.
 
 ## Aim
 Using two national cohorts of the Panel Study of Workers' Compensation Insurance (PSWCI; care ended in 2017 and 2022),
 estimate the employment effect of KCOMWEL vocational-rehabilitation (employment-support) services among workers with a
-disability grade, test whether machine-learned conditional effects carry usable signal within a cohort and when
+disability grade (an overlap restriction chosen after the first analysis), test whether machine-learned conditional effects carry usable signal within a cohort and when
 transported to a later cohort, evaluate capacity-constrained prioritisation, and quantify what the tests can detect at
 the available sample sizes by semi-synthetic simulation.
 
 ## Pipeline
 1. `src/pswci_harmonize.py` — harmonizes the three PSWCI cohorts (shared code).
-2. `src/vr_data.py` — analysis frames; eligible population (disability grade 1-14); job-attachment variables (L);
+2. `src/vr_data.py` — analysis frames; workers with a disability grade (1-14); job-attachment variables (L);
    self-reported training and work-ability evaluation; marital status at injury; employer-side proxies.
 3. `src/vr_methods.py` — cross-fitted nuisances from LightGBM, random forest, ridge-logistic and intercept-only learners,
    short-stacked by out-of-fold log-loss; AIPW scores; ATE/ATT/ATO; TOST equivalence; pooling; CDDF main/auxiliary-split
    heterogeneity tests with valid (median of 97.5%) intervals; cross-cohort transport test; TOC(q) prioritisation values
    and a budget-neutral comparison with the current allocation; DoubleML omitted-variable-bias bounds.
 4. `src/run_analysis.py` — runs all analyses and writes aggregated tables, `results.json`, `run_log.txt`.
-5. `src/vr_sim.py` — semi-synthetic simulation (size, power, optimism of the heterogeneity tests).
+5. `src/vr_sim.py` — semi-synthetic simulation (size, power, optimism of the heterogeneity tests; simplified
+   within-cohort test with 3 splits). `src/vr_sim_check.py` — reduced but faithful check of the analysed within-cohort
+   test (100 splits, 1,000 trees; 20 null and 20 non-null replicates).
 6. `src/vr_report.py` — small-cell suppression and derivation of every manuscript number (`tables/key_numbers.csv`).
 7. `src/vr_figures.py` — figures (grayscale) from the aggregated outputs.
 
 ## Data access
-PSWCI microdata (산재보험패널조사) belong to the Labor Welfare Research Institute of the Korea Workers' Compensation &
-Welfare Service (근로복지공단 근로복지연구원) and **may not be redistributed**. Apply at
-<https://www.pswci.or.kr/Data/Download.aspx> ("산재보험패널 데이터 신청하기"; research use only; no commercial use or
-transfer; cite the source and notify the institute after publication). No microdata or person-level outputs are included.
+The PSWCI microdata (산재보험패널조사) are public-use data released free of charge by the Labor Welfare Research Institute of the Korea Workers' Compensation & Welfare Service (근로복지공단 근로복지연구원). Anyone can download them from <https://www.pswci.or.kr/Data/Download.aspx> (button "산재보험패널 데이터 신청하기": online application with identity verification, then immediate download) after accepting the conditions of use: research purposes only (no commercial use), no lending or transfer to third parties, citation of the source ("Panel Study of Workers' Compensation Insurance, Korea Workers' Compensation & Welfare Service Labor Welfare Research Institute"), and notification of resulting theses, papers or presentations to the institute (pswci@comwel.or.kr). Because of the no-transfer condition the raw files are not included here; this repository contains no data and no person-level outputs. Place the downloaded cohort folders under `DATA_ROOT` as described below.
 
 ## Reproduce
 ```bash
@@ -36,7 +34,8 @@ pip install -r requirements.txt
 export DATA_ROOT="/path/to/industrial_pannel"   # folder containing the three cohort folders
 export OUT_DIR="./outputs"                      # aggregated results only (git-ignored)
 python src/run_analysis.py      # about 35 min on 4 cores
-python src/vr_sim.py            # about 50 min on 4 cores
+python src/vr_sim.py            # about 20 min on 4 cores
+python src/vr_sim_check.py      # about 50 min on 4 cores
 python src/vr_report.py         # small-cell suppression + manuscript numbers
 python src/vr_figures.py
 ```
