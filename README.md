@@ -50,5 +50,8 @@ Seeds are fixed (20261010); parallelism is capped at 4 workers.
   `DATA_ROOT` overridden, not on a Colab runtime; on a 2-core Colab runtime expect several hours.
 * For blind review, share an anonymised copy of this repository.
 
+## Generative AI use
+Generative AI (Anthropic Claude: Opus 5.5, claude-opus-5-5, and Fable 5.1, claude-fable-5-1) proposed the analyses and wrote and ran this code; the authors are responsible for reviewing and verifying it. [Authors: update this statement after your own code review.]
+
 ## License
 MIT (code only). Data are subject to the provider's terms.
