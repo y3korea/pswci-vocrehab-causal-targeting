@@ -1,7 +1,7 @@
 # Cross-cohort evaluation of effect-based targeting of vocational rehabilitation (PSWCI)
 
 Analysis code for the manuscript *"Do Machine-Learned Targeting Rules Transport? Cross-Cohort Evaluation of Vocational-Rehabilitation Targeting in Two Korean Workers' Compensation Panels"*.
-The manuscript text was drafted by generative AI (Anthropic Claude: Opus 5.5, claude-opus-5-5, and Fable 5.1, claude-fable-5-1) and reviewed, edited and approved by the authors (see the manuscript's Acknowledgement); this repository contains the analysis code only.
+The manuscript text was drafted by generative AI (Anthropic Claude: Opus 5.5, claude-opus-5-5, and Fable 5.1, claude-fable-5-1) and is under the authors' review before submission (see the manuscript's Acknowledgement); this repository contains the analysis code only.
 
 ## Aim
 Using two national cohorts of the Panel Study of Workers' Compensation Insurance (PSWCI; care ended in 2017 and 2022),
@@ -54,7 +54,7 @@ Seeds are fixed (20261010); parallelism is capped at 4 workers.
 * For blind review, share an anonymised copy of this repository.
 
 ## Generative AI use
-Generative AI (Anthropic Claude: Opus 5.5, claude-opus-5-5, and Fable 5.1, claude-fable-5-1) proposed the research questions and analyses, wrote and ran this code (which produced all numerical results), searched and screened the literature, conducted an internal pre-submission review with AI-simulated reviewers and drafted the manuscript text; the authors reviewed, edited and approved it and are responsible for verifying it. [Authors: update this statement after your own code review.]
+Generative AI (Anthropic Claude: Opus 5.5, claude-opus-5-5, and Fable 5.1, claude-fable-5-1) proposed the research questions and analyses, wrote and ran this code (which produced all numerical results), searched and screened the literature, conducted an internal pre-submission review with AI-simulated reviewers and drafted the manuscript text; the text is under the authors' review before submission, and the authors are responsible for reviewing, editing and approving it and for verifying it. [Authors: update this statement after your own code review.]
 
 ## License
 MIT (code only). Data are subject to the provider's terms.
