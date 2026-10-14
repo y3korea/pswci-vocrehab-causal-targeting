@@ -65,16 +65,18 @@ def fig1_framework():
     box(ax, 5, 8.25, 9.8, 1.35, "2 Nuisance learning: cross-fitted e(x), mu0(x), mu1(x) by LightGBM,\n"
         "random forest, ridge-logistic and intercept-only learners,\n"
         "short-stacked by log-loss \u2192 AIPW (DR) scores", fs=fs)
-    for x, t in ((1.6, "3 AIPW (doubly robust)\nATE, ATT, ATO\nTOST (\u00b15 pp)\npooled C2 + C3"),
-                 (5.0, "4 CATE + calibration\ncausal forest;\nBLP, GATES, AUTOC\n(100 main/aux. splits)"),
-                 (8.4, "5 Transport test\n(Algorithm 1)\nC2 forest \u2192\nC3 DR scores")):
-        box(ax, x, 6.1, 3.25, 1.9, t, fs=fs)
+    # fix round 2 (2026-10-15): the outer boxes are 3.15 wide with centres 1.65 / 8.35 (were 3.25 at 1.6 / 8.4, which
+    # put their outer borders outside xlim 0-10 so that they were clipped); inner edges and the middle box unchanged
+    for x, w, t in ((1.65, 3.15, "3 AIPW (doubly robust)\nATE, ATT, ATO\nTOST (\u00b15 pp)\npooled C2 + C3"),
+                    (5.0, 3.25, "4 CATE + calibration\ncausal forest;\nBLP, GATES, AUTOC\n(100 main/aux. splits)"),
+                    (8.35, 3.15, "5 Transport test\n(Algorithm 1)\nC2 forest \u2192\nC3 DR scores")):
+        box(ax, x, 6.1, w, 1.9, t, fs=fs)
         arrow(ax, (x, 7.55), (x, 7.07))
     arrow(ax, (5, 9.28), (5, 8.95))
     box(ax, 5, 4.0, 9.8, 1.3, "6 Budget-constrained prioritisation: serve the top q = 5, 10, 20%\n"
         "by predicted effect vs random allocation; top-ranked vs current users\n"
         "at the same budget (internal, transported)", fs=fs)
-    arrow(ax, (5.0, 5.13), (5.0, 4.67)); arrow(ax, (8.4, 5.13), (7.6, 4.67))
+    arrow(ax, (5.0, 5.13), (5.0, 4.67)); arrow(ax, (8.35, 5.13), (7.6, 4.67))
     box(ax, 5, 2.0, 9.8, 1.35, "7 Semi-synthetic simulation at the observed sample sizes:\n"
         "keep X and A, simulate Y with known tau(x) (SD 0-15 pp)\n"
         "\u2192 size, power and optimism of steps 4-6",
@@ -265,7 +267,10 @@ def figS4_modifiers():
                             fmt=mk, mfc=mfc, mec=INK, color=INK, ms=3.3, lw=0.7, capsize=0,
                             label=f"Cohort {c}" if i == 0 else None)
     ax.axvline(0, color=INK, lw=0.5)
-    disp = {"Non-regular": "Non-regular or self-employed"}     # display only (level key unchanged; 2026-10-15)
+    # display only (level keys unchanged; 2026-10-15); fix round 2: the age and firm-size levels use the same labels
+    # as Table S10 (less-than-or-equal / greater-than-or-equal signs with a space, "< 10")
+    disp = {"Non-regular": "Non-regular or self-employed", "<=39": "\u2264 39", ">=60": "\u2265 60", "<10": "< 10",
+            ">=100": "\u2265 100"}
     ax.set_yticks(range(len(labels))); ax.set_yticklabels([f"{a}: {disp.get(b, b)}" for a, b in labels], fontsize=6.6)
     ax.invert_yaxis()
     ax.set_xlabel("Effect on employment at wave 2 (pp, 95% CI)\nsubgroups with fewer than 20 users not shown")
