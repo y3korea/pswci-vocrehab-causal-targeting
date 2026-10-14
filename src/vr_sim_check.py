@@ -2,9 +2,11 @@
 vr_sim_check.py — reduced but faithful check of the within-cohort heterogeneity test (analysis plan, amendment 11).
 
 vr_sim.py approximates the within-cohort test with 3 main/auxiliary splits, 500 trees and light nuisance learners.
-This script runs the procedure exactly as analysed in cohort 2 (100 splits per replicate, 1,000 honest trees,
-full random-forest/LightGBM nuisances, medians of per-split 97.5% intervals, doubled p-values) on semi-synthetic
-outcomes generated as in vr_sim.py, for two scenarios only: no heterogeneity and a linear CATE with SD 10 pp.
+This script runs the cohort-2 within-cohort procedure as analysed (100 splits per replicate, 1,000 honest trees,
+full random-forest/LightGBM nuisances, medians of per-split 97.5% intervals, doubled p-values), except that AUTOC SEs
+use 50 instead of 200 bootstrap resamples per split and the design matrix is the cohort-2/3 harmonised matrix of
+vr_sim.py (one extra all-zero column, firm_size_miss), on semi-synthetic outcomes generated as in vr_sim.py, for two
+scenarios only: no heterogeneity and a linear CATE with SD 10 pp. (Docstring corrected 2026-10-15; code unchanged.)
 R replicates per scenario (default 20). Writes aggregated CSV tables only.
 """
 from __future__ import annotations

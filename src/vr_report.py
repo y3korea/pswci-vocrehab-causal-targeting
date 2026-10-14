@@ -29,6 +29,12 @@ def suppress():
     p = os.path.join(TAB, "t_propensity_hist.csv")
     if os.path.exists(p):
         h = pd.read_csv(p)
+        # persons in suppressed bins per panel line (added 2026-10-15 for the Fig. S1 caption); only sums of >= 5 are kept
+        if h["count"].notna().all():
+            hid = h[h["count"] < 5].groupby(["cohort", "population", "grade", "group"])["count"].sum()
+            for (c, pop, gr, grp), v in hid.items():
+                if v >= 5:
+                    add(f"hist/{int(c)}/{pop}/{gr}/{grp}/n_in_suppressed_bins", float(v), "tables/t_propensity_hist.csv (before suppression)")
         h["count"] = h["count"].astype(float).where(h["count"] >= 5)
         h.to_csv(p, index=False)
 
@@ -92,6 +98,7 @@ if os.path.exists(_sp):          # Monte Carlo standard errors of the simulated 
 b = pd.read_csv(os.path.join(TAB, "t_balance_indicators.csv"))
 for (c, pop), g in b.groupby(["cohort", "population"]):
     c = kstr(c)
+    add(f"bal/{c}/{pop}/n_indicators", float(len(g)), "tables/t_balance_indicators.csv")   # added 2026-10-15
     for wcol in ("smd_unweighted", "smd_ipw", "smd_overlap"):
         add(f"bal/{c}/{pop}/{wcol}/max_abs", float(g[wcol].abs().max()), "tables/t_balance_indicators.csv")
         add(f"bal/{c}/{pop}/{wcol}/n_gt010", float((g[wcol].abs() > 0.10).sum()), "tables/t_balance_indicators.csv")

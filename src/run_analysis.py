@@ -1,7 +1,7 @@
 """
 run_analysis.py (version 3) — PSWCI vocational-rehabilitation study: average effects among workers with a
 disability grade, heterogeneity tests with CDDF-valid inference, cross-cohort transport test,
-capacity-constrained prioritisation, sensitivity analyses. Simulation: vr_sim.py, vr_sim_check.py.
+budget-constrained prioritisation, sensitivity analyses. Simulation: vr_sim.py, vr_sim_check.py.
 
 Environment: DATA_ROOT (required), PARQUET (optional), OUT_DIR (default ./outputs), QUICK=1 smoke test.
 Only aggregated results are written.
@@ -99,13 +99,18 @@ for c in (1, 2, 3):
     df = F[c]; o = POP[(c, "all")]; g = POP[(c, "graded")]; g12 = POP[(c, "grade1_12")]
     row = dict(cohort=c, n_wave1=len(df), users_wave1=int(df["A"].sum()), n_outcome=len(o), users_outcome=int(o["A"].sum()),
                pct_users_unweighted=100 * o["A"].mean(),
-               pct_users_weighted=100 * np.average(o["A"], weights=o["wt_cross_w1"]),
+               # weighted prevalence among ALL wave-1 participants with the wave-1 cross-sectional weights (plan section 5;
+               # corrected 2026-10-15: until then computed among wave-2 respondents, kept as pct_users_weighted_outcome_pop)
+               pct_users_weighted=100 * np.average(df["A"], weights=df["wt_cross_w1"]),
+               pct_users_weighted_outcome_pop=100 * np.average(o["A"], weights=o["wt_cross_w1"]),
                n_no_grade=int((o["graded"] == 0).sum()), users_no_grade=int(o.loc[o["graded"] == 0, "A"].sum()),
                n_graded=len(g), users_graded=int(g["A"].sum()), n_grade1_12=len(g12), users_grade1_12=int(g12["A"].sum()),
                late_users=int(o["late_user"].sum()), late_users_graded=int(g["late_user"].sum()),
                n_graded_wave1=int((df["graded"] == 1).sum()), users_graded_wave1=int(df.loc[df["graded"] == 1, "A"].sum()))
     for v in ("union", "firm_size"):
         row[f"pct_missing_{v}"] = 100 * o[v].isna().mean()
+        row[f"pct_missing_{v}_graded"] = 100 * g[v].isna().mean()      # primary population (added 2026-10-15)
+    row["pct_preinj_poor_health_graded"] = 100 * g["preinj_poor_health"].mean()   # recalled; added 2026-10-15
     flow.append(row); put(f"flow/c{c}", row)
 tocsv(pd.DataFrame(flow), "t0_flow.csv")
 
@@ -340,6 +345,8 @@ for c in (2, 3):
     if c == 2:
         sens(c, "+ left injury employer by wave 1 (F001001)", g, extra_cols=["L_left"])
         sens(c, "+ left injury employer before April 2018", g, extra_cols=["L_left_pre"])
+    else:   # cohort 3: separation dated before the April-2023 extraction (added 2026-10-15; amendment 12)
+        sens(c, "+ left injury employer before April 2023", g, extra_cols=["L_left_pre"])
     sens(c, "Grades 1-12 only (statutory training eligibility)", POP[(c, "grade1_12")])
     sens(c, "Without care duration", g, ordinal=[v for v in ORDINAL if v != "care_dur"])
     sens(c, "Administrative covariates only", g, ordinal=ADMIN_ONLY, categ={k: CATEG[k] for k in ADMIN_CATEG})
@@ -384,9 +391,10 @@ for c in (2, 3):
         frL2 = fit_scores(g, c, nrep=NREP_S, outcome="y_rtw2", extra_cols=["L_left"])
         add_ate(c, "graded", "rtw_original_w2", "AIPW (stacked) + L_left", "ATE", M.mean_ci(frL2["s"]["G"]), len(frL2["A"]),
                 int(frL2["A"].sum()))
-        frL3 = fit_scores(g, c, nrep=NREP_S, outcome="y_rtw2", extra_cols=["L_left_pre"])
-        add_ate(c, "graded", "rtw_original_w2", "AIPW (stacked) + L dated", "ATE", M.mean_ci(frL3["s"]["G"]), len(frL3["A"]),
-                int(frL3["A"].sum()))
+    # dated separation (before the April-2018 / April-2023 extraction), both cohorts (cohort 3 added 2026-10-15)
+    frL3 = fit_scores(g, c, nrep=NREP_S, outcome="y_rtw2", extra_cols=["L_left_pre"])
+    add_ate(c, "graded", "rtw_original_w2", "AIPW (stacked) + L dated", "ATE", M.mean_ci(frL3["s"]["G"]), len(frL3["A"]),
+            int(frL3["A"].sum()))
     # exploratory: employment among workers no longer with the injury employer at wave 1 (re-employment)
     sep = g[g["L_notinj"] == 1].reset_index(drop=True)
     fsep = fit_scores(sep, c, nrep=NREP_S)
@@ -443,7 +451,7 @@ def _sens_row(c, lab):
 
 for key, (lab2, lab3) in (("grade1_12", ("Grades 1-12 only (statutory training eligibility)",) * 2),
                           ("ATE_L", ("+ left injury employer before April 2018",
-                                     "+ job attachment L (not with injury employer at wave 1)"))):
+                                     "+ left injury employer before April 2023"))):
     rows_ = [_sens_row(2, lab2), _sens_row(3, lab3)]
     pl = M.pooled(rows_); put(f"pooled/{key}", pl); put(f"pooled/{key}_tost", M.tost(pl["est"], pl["se"], MARGIN))
     for c, r in zip((2, 3), rows_):
@@ -460,11 +468,12 @@ pl = M.pooled([EB[2], EB[3]]); put("pooled/ATE_eb", pl); put("pooled/ATE_eb_tost
 pl = M.pooled([EB[2], [r for r in ATE_ROWS if r["cohort"] == 3 and r["population"] == "graded" and r["method"] == "AIPW (stacked)"
                        and r["estimand"] == "ATE" and r["outcome"] == "employed_w2"][0]])
 put("pooled/ATE_eb2_primary3", pl); put("pooled/ATE_eb2_primary3_tost", M.tost(pl["est"], pl["se"], MARGIN))
-d2 = F[2]; left = (d2["L_left"] == 1).values; usr = (d2["A"] == 1).values; grd = (d2["graded"] == 1).values
-pre = (d2["L_left_pre"] == 1).values; dated = (d2["left_year"].notna() & d2["left_month"].between(1, 12)).values
-put("c2/L_dating", dict(n_left=int(left.sum()), share_pre=float(pre[left].mean()), share_dated=float(dated[left].mean()),
-                        n_left_users=int((left & usr).sum()), share_pre_users=float(pre[left & usr].mean()),
-                        n_left_graded=int((left & grd).sum()), share_pre_graded=float(pre[left & grd].mean())))
+for c in (2, 3):     # separation dating among all wave-1 participants (cohort 3 added 2026-10-15)
+    d2 = F[c]; left = (d2["L_left"] == 1).values; usr = (d2["A"] == 1).values; grd = (d2["graded"] == 1).values
+    pre = (d2["L_left_pre"] == 1).values; dated = (d2["left_year"].notna() & d2["left_month"].between(1, 12)).values
+    put(f"c{c}/L_dating", dict(n_left=int(left.sum()), share_pre=float(pre[left].mean()), share_dated=float(dated[left].mean()),
+                               n_left_users=int((left & usr).sum()), share_pre_users=float(pre[left & usr].mean()),
+                               n_left_graded=int((left & grd).sum()), share_pre_graded=float(pre[left & grd].mean())))
 log("post hoc pooled, entropy-balancing and L-dating analyses done")
 for c in (1,):
     g = POP[(1, "graded")]

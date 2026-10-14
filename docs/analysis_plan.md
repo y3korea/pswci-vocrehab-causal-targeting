@@ -295,3 +295,50 @@ Amendments (all post hoc):
    slope adjusted for age group; (e) the illustrative policy tree's value relative to random allocation of the same share
    (nested cross-fitting and cohort 3); (f) a reduced but faithful simulation check of the within-cohort test with the
    analysed procedure (100 splits, 1,000 trees, full nuisance learners; 20 null and 20 non-null replicates at SD 10 pp).
+
+
+## 12. Amendments (dated 2026-10-15; post hoc, after an internal consistency audit of data, code, text, tables, figures and references)
+
+Nothing above this heading was edited. Items 1-3 change code and were followed by a full re-run of `src/run_analysis.py`
+(2026-10-15; run_log.txt); every earlier output was reproduced except those named in items 1-2.
+
+1. Correction, L in cohort 3. The text, the code comment and amendment 11.3(c) said that separation from the injury
+   employer is dated for everyone only in cohort 2. This was wrong: in the cohort-3 wave-1 questionnaire (section F) the
+   item "ever left?" (F001001) is asked only of workers back with the injury employer or business, and everyone else who
+   left (new-business self-employed, re-employed, unpaid family workers, unemployed, not in the labour force) is routed
+   directly to the date items F001002/F001003. `vr_data.py` now sets, for cohort 3, L_left = (F001001 = 1 or a separation
+   date is reported) and L_left_pre = separation dated before the April-2023 extraction. Added: the cohort-3 sensitivity row
+   "+ left injury employer before April 2023" (now the main-text L in cohort 3, as the April-2018 version is in cohort 2),
+   the cohort-3 original-employer outcome with dated L, separation-dating shares for cohort 3, and the pooled L-adjusted
+   estimate from the dated versions of both cohorts (previously cohort 2 dated + cohort 3 wave-1 status). The wave-1
+   version ("not with the injury employer at wave 1") stays a sensitivity row in both cohorts and remains the OVB benchmark.
+2. Correction, weighted share of service users (section 5): computed among all wave-1 participants with the wave-1
+   cross-sectional weights; it had been computed among wave-2 respondents (kept as `pct_users_weighted_outcome_pop`).
+3. Added descriptive outputs (no new estimands): covariate missingness among workers with a disability grade; prevalence of
+   recalled pre-injury poor health among workers with a grade (cross-cohort comparability caveat of the transport test);
+   the number of binary covariate indicators per balance table; persons in suppressed propensity-histogram bins (sums of
+   at least 5 only).
+4. Planned analyses not carried into version 3 (post hoc disclosure; none is re-estimated):
+   (a) secondary outcomes (b) sustained employment at waves 2-5 and (c) number of employed waves, cohort 2 (section 2):
+   estimated in version 1 (all workers, DoubleML LightGBM: -5.3 pp (-16.4, 5.7) and -0.01 waves (-0.33, 0.30);
+   archive_v1/tables/table2_ate.csv) and replaced in version 3 by the IPCW dynamic profile, waves 1-5 (Supplement Table S9);
+   the unused variable y_sustained was removed from `vr_data.py`;
+   (b) S5 negative control "pre-injury chronic disease" (cohort 3): version 1 gave 2.8 pp (-1.6, 7.2)
+   (archive_v1/manuscript_v1.md); not re-estimated; log pre-injury wage is kept as a placebo outcome;
+   (c) S4 E-values (version 1: 1.20 for the point estimate, 1.00 for the confidence limit) and the S3 robustness values
+   RV/RVa (version 1: 1.3%), replaced by the confounding strength needed for the upper bound to reach +5 pp; the unused
+   function evalue_rr was removed from `vr_methods.py`;
+   (d) cohort-1 modifier GATEs (section 4.5) and the cohort-1 sensitivity subset (amendment 8.4) were not run in
+   version 3; cohort 1 reports ATE and ATT only (unweighted, workers with a disability grade).
+5. Version-3 settings recorded (no new analyses): (a) sensitivity refits use 3 cross-fitting repetitions (amendment 8.2
+   recorded 5 for version 1); (b) the DoubleML IRM check uses 5 repeated sample splits (section 4.1: 10); (c) the RATE/AUTOC
+   bootstrap uses 200 resamples per main/auxiliary split in the within-cohort tests (section 4.3: 500), 500 in the
+   transport test and 50 in the faithful simulation check (`vr_sim_check.py`), which also uses the cohort-2/3 harmonised
+   design matrix of `vr_sim.py` (one extra all-zero column); (d) survey-weighted SEs use the released cohort-3 strata
+   (design-based); cohort-2 strata and clusters are not released, so cohort-2 SEs ignore them (section 5 said ignore).
+6. Terminology: "Table-1 indicators" (amendment 11.3(b) and earlier drafts) means the binary indicators of every category
+   of the adjustment-set covariates built by `vr_methods.indicator_frame` (Supplement Table S4), not the rows of Table 1.
+   The manuscript now says "binary covariate indicators".
+7. Documentation only: the docstring of `vr_sim_check.py` now states the two differences of item 5(c) from the analysed
+   procedure; supplementary figures are numbered in order of first citation (S1 flow, S2 propensity, S3 estimands,
+   S4 modifiers, S5 sensitivity, S6 omitted-variable bias).

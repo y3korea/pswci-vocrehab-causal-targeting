@@ -1,18 +1,19 @@
 # Cross-cohort evaluation of effect-based targeting of vocational rehabilitation (PSWCI)
 
-Analysis code for the manuscript *"Do Machine-Learned Targeting Rules Transport? Cross-Cohort Evaluation of Vocational-Rehabilitation Targeting in Two Korean Workers' Compensation Panels"* (title confirmed by the authors).
-The manuscript text is written by the authors; this repository contains the analysis only.
+Analysis code for the manuscript *"Do Machine-Learned Targeting Rules Transport? Cross-Cohort Evaluation of Vocational-Rehabilitation Targeting in Two Korean Workers' Compensation Panels"*.
+The manuscript text was drafted by generative AI (Anthropic Claude: Opus 5.5, claude-opus-5-5, and Fable 5.1, claude-fable-5-1) and reviewed, edited and approved by the authors (see the manuscript's Acknowledgement); this repository contains the analysis code only.
 
 ## Aim
 Using two national cohorts of the Panel Study of Workers' Compensation Insurance (PSWCI; care ended in 2017 and 2022),
 estimate the employment effect of KCOMWEL vocational-rehabilitation (employment-support) services among workers with a
 disability grade (an overlap restriction chosen after the first analysis), test whether machine-learned conditional effects carry usable signal within a cohort and when
-transported to a later cohort, evaluate capacity-constrained prioritisation, and quantify what the tests can detect at
+transported to a later cohort, evaluate budget-constrained prioritisation, and quantify what the tests can detect at
 the available sample sizes by semi-synthetic simulation.
 
 ## Pipeline
 1. `src/pswci_harmonize.py` — harmonizes the three PSWCI cohorts (shared code).
-2. `src/vr_data.py` — analysis frames; workers with a disability grade (1-14); job-attachment variables (L);
+2. `src/vr_data.py` — analysis frames; workers with a disability grade (1-14); separation from the injury employer (L, dated
+   before the service-flag extraction, and its wave-1 version);
    self-reported training and work-ability evaluation; marital status at injury; employer-side proxies.
 3. `src/vr_methods.py` — cross-fitted nuisances from LightGBM, random forest, ridge-logistic and intercept-only learners,
    short-stacked by out-of-fold log-loss; AIPW scores; ATE/ATT/ATO; TOST equivalence; pooling; CDDF main/auxiliary-split
@@ -27,6 +28,8 @@ the available sample sizes by semi-synthetic simulation.
 
 ## Data access
 The PSWCI microdata (산재보험패널조사) are public-use data released free of charge by the Labor Welfare Research Institute of the Korea Workers' Compensation & Welfare Service (근로복지공단 근로복지연구원). Anyone can download them from <https://www.pswci.or.kr/Data/Download.aspx> (button "산재보험패널 데이터 신청하기": online application with identity verification, then immediate download) after accepting the conditions of use: research purposes only (no commercial use), no lending or transfer to third parties, citation of the source ("Panel Study of Workers' Compensation Insurance, Korea Workers' Compensation & Welfare Service Labor Welfare Research Institute"), and notification of resulting theses, papers or presentations to the institute (pswci@comwel.or.kr). Because of the no-transfer condition the raw files are not included here; this repository contains no data and no person-level outputs. Place the downloaded cohort folders under `DATA_ROOT` as described below.
+
+Data version: cohort 1, 5th-wave integrated long file V4 (`PSWCI_5TH_03_LONG_DATA_V4.sav`; V4 release of 2018-12-05, which corrected work ability for two respondents); cohort 2, `pswci2_05_long` (2022 release, waves 1–5); cohort 3, the 2024 integrated long file of waves 1–2 (`(4. 통합 데이터_long) 2024 PSWCI_3차 코호트 1-2차년도`); downloaded from https://www.pswci.or.kr/Data/Download.aspx [download date — authors to confirm].
 
 ## Reproduce
 ```bash
@@ -45,13 +48,13 @@ Seeds are fixed (20261010); parallelism is capped at 4 workers.
 ## Notes
 * The analysis plan (`docs/analysis_plan.md`) was written before outcome modelling but was not time-stamped or
   registered; post-analysis changes are listed in dated amendments.
-* `notebooks`: the Colab notebook distributed with the manuscript (`03_colab/`) writes the same modules with `%%writefile`
+* `notebooks/vocrehab_causalforest_colab.ipynb`: the Colab notebook distributed with the manuscript (same file as the paper's `03_colab/`; no outputs, no data) writes the same modules with `%%writefile`
   and rebuilds the harmonized file from the raw SPSS files. It was executed locally (macOS, Python 3.13) with
   `DATA_ROOT` overridden, not on a Colab runtime; on a 2-core Colab runtime expect several hours.
 * For blind review, share an anonymised copy of this repository.
 
 ## Generative AI use
-Generative AI (Anthropic Claude: Opus 5.5, claude-opus-5-5, and Fable 5.1, claude-fable-5-1) proposed the analyses and wrote and ran this code; the authors are responsible for reviewing and verifying it. [Authors: update this statement after your own code review.]
+Generative AI (Anthropic Claude: Opus 5.5, claude-opus-5-5, and Fable 5.1, claude-fable-5-1) proposed the research questions and analyses, wrote and ran this code (which produced all numerical results), searched and screened the literature, conducted an internal pre-submission review with AI-simulated reviewers and drafted the manuscript text; the authors reviewed, edited and approved it and are responsible for verifying it. [Authors: update this statement after your own code review.]
 
 ## License
 MIT (code only). Data are subject to the provider's terms.

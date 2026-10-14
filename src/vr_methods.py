@@ -352,11 +352,6 @@ def pooled(rows):
                 p=float(2 * stats.norm.sf(abs(est / se))), Q=float(q), p_het=float(stats.chi2.sf(q, len(rows) - 1)))
 
 
-def evalue_rr(rr):
-    rr = 1 / rr if rr < 1 else rr
-    return rr + np.sqrt(rr * (rr - 1))
-
-
 # ---------------------------------------------------------------------------------------------
 # Balance
 # ---------------------------------------------------------------------------------------------

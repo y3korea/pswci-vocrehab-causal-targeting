@@ -96,22 +96,21 @@ def build_cohort_frames(data_root: str, parquet: str | None = None) -> dict[int,
             # ---- referral-related job attachment (L) -----------------------------------
             # L_notinj: not working for the injury employer at the wave-1 interview (harmonized, both cohorts)
             base["L_notinj"] = (base["emp6"] != 1).astype(float).where(base["emp6"].notna())
-            # L_left: ever left the injury employer by wave 1 (F001001; asked of everyone in cohort 2 only)
-            if c == 2:
-                base["L_left"] = base["left_raw"].map({1: 1.0, 2: 0.0})
-                y, mth = base["left_year"], base["left_month"].where(base["left_month"].between(1, 12))
-                yy, mm = EXTRACT_FRAME[c]
-                before = (y < yy) | ((y == yy) & (mth < mm))
-                base["L_left_pre"] = ((base["L_left"] == 1) & before.fillna(False)).astype(float)
+            # L_left: ever left the injury employer by wave 1. C2: F001001 (asked of everyone). C3: F001001 asked only of
+            # returners to the injury employer/business; everyone else who left is routed to the date items F001002/F001003.
+            # (Corrected 2026-10-15: until then L_left/L_left_pre were built for cohort 2 only; analysis plan amendment 12.)
+            base["L_left"] = (base["left_raw"].map({1: 1.0, 2: 0.0}) if c == 2
+                              else ((base["left_raw"] == 1) | base["left_year"].notna()).astype(float))
+            y, mth = base["left_year"], base["left_month"].where(base["left_month"].between(1, 12))
+            yy, mm = EXTRACT_FRAME[c]
+            before = (y < yy) | ((y == yy) & (mth < mm))
+            base["L_left_pre"] = ((base["L_left"] == 1) & before.fillna(False)).astype(float)
         base["graded"] = (base["disab_cat"] != 6).astype(float)
         base["grade1_12"] = (base["disab_cat"] <= 4).astype(float)
         # ---- outcomes ---------------------------------------------------------------------
         base["y_emp2"] = base.get("emp_w2")
         base["y_rtw2"] = base.get("rtw_w2")
-        if c in (1, 2):
-            ew = base[[f"emp_w{w}" for w in range(2, 6)]]
-            allobs = ew.notna().all(axis=1)
-            base["y_sustained"] = (ew.sum(axis=1) == 4).astype(float).where(allobs)
+        # (the version-1 secondary outcome y_sustained was removed as unused on 2026-10-15; analysis plan amendment 12)
         # ---- treatment ----------------------------------------------------------------------
         base["A"] = base["svc_job"]
         base["late_user"] = ((base["A"] == 0) & (base["svc_job_w2ext"] == 1)).astype(float)
