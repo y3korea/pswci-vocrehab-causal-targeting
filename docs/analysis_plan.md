@@ -359,3 +359,33 @@ Nothing above this heading was edited. Items 1-3 change code and were followed b
   the paper folder's `05_results/manuscript_build/condense_figures_2026-10-16.py` (outside this repository; same
   aggregated tables; the two schematic panels contain no data). Porting that split to `vr_figures.py` is still open.
 * No analysis, model, setting or result changed, and nothing was re-run.
+
+### Addendum (dated 2026-10-17; documentation only, nothing re-run; consistency audit of the condensed text, fix:KSCI_P2)
+
+Nothing above this heading was edited. No analysis, model, setting, output or value changed.
+
+1. Reference week of the outcome. The economic-activity items behind Y (employment at wave 2) are answered as of the
+   interview by workers still in their previous job (cohort-3 item D**001000 asks whether the respondent is currently
+   still in the previous job) and otherwise for "last week". In cohort 2, "last week" is the week before the interview
+   (2019 cohort-2 user guide, p. 94: 조사시점을 기준으로 직전 1주); in the cohort-3 wave-2 (2024) integrated
+   questionnaire it is the week containing 1 August (pp. 5 and 54: 매년 8월 1일을 포함한 주간), while the fieldwork ran
+   from 21 August to 19 November 2024 (cohort-3 user guide, printed p. 5). For cohort-3 workers who answer the "last
+   week" items the outcome therefore refers to about 19-31 months after care closure. Aggregate check (made by the audit
+   verifier of finding data-code-01 from the raw cohort-3 long file; graded analysis population of cohort 3, n = 3,016): 1,575 workers (52.2%) answered the "last week" item D001001 at wave 2, 58.6% of
+   users and 50.2% of non-users. The change is reported in the Supplement Table S2 note and in the Limitations (VI.3); the
+   outcome window in III.2 now reads "about 19-34 months after care closure". Not a re-analysis; the shares above were
+   computed once for this note and are not manuscript numbers.
+2. Figure code. The open item of the addendum above (porting the condensed figure split to `src/vr_figures.py`) is
+   closed: `vr_figures.py` (version 3) now contains `figS3_dag()` and `figS4_pipeline()`, copied from the paper folder's
+   `05_results/manuscript_build/condense_figures_2026-10-16.py` (drawings unchanged), `fig1_framework()` is removed, and
+   the other functions and files are renamed (`fig2_heterogeneity_power` -> `figS6_gates_power`,
+   `figS3_estimands_dynamic` -> `figS5_estimands_dynamic`, `figS4_modifiers` -> `figS7_modifiers`, `figS5_sensitivity`
+   -> `figS8_sensitivity`, `figS6_ovb` -> `figS9_ovb`). Run on a copy of the saved aggregated tables, the module writes
+   nine PNG files byte-identical (md5) to those used by the manuscript; the PDFs differ only in their CreationDate. The
+   embedded module of the Colab notebook (both copies) is byte-identical to `src/vr_figures.py`. Code port only; nothing
+   was re-run and no figure file was replaced.
+3. Since version 3 (commit 5e25e98) the causal forests (`vr_methods.make_cf`) use a light LightGBM outcome model and a
+   200-tree random-forest treatment model as internal nuisances, with 3-fold cross-fitting in the within-cohort (CDDF)
+   forests and 5-fold in the transport forests (section 4.3 specified LightGBM nuisances with cv = 5); not recorded in
+   amendments 9-12. The within-cohort forests have 1,000 trees per split and the transport forests 2,000 trees
+   (`TREES_CDDF`, `TREES_FULL` in `run_analysis.py`).

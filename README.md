@@ -24,12 +24,12 @@ the available sample sizes by semi-synthetic simulation.
    within-cohort test with 3 splits). `src/vr_sim_check.py` — reduced but faithful check of the analysed within-cohort
    test (100 splits, 1,000 trees; 20 null and 20 non-null replicates).
 6. `src/vr_report.py` — small-cell suppression and derivation of every manuscript number (`tables/key_numbers.csv`).
-7. `src/vr_figures.py` — figures (grayscale) from the aggregated outputs.
+7. `src/vr_figures.py` — supplementary Figs. S1-S9 (grayscale) from the aggregated outputs (the condensed main text has no figure).
 
 ## Data access
 The PSWCI microdata (산재보험패널조사) are public-use data released free of charge by the Labor Welfare Research Institute of the Korea Workers' Compensation & Welfare Service (근로복지공단 근로복지연구원). Anyone can download them from <https://www.pswci.or.kr/Data/Download.aspx> (button "산재보험패널 데이터 신청하기": online application with identity verification, then immediate download) after accepting the conditions of use: research purposes only (no commercial use), no lending or transfer to third parties, citation of the source ("Panel Study of Workers' Compensation Insurance, Korea Workers' Compensation & Welfare Service Labor Welfare Research Institute"), and notification of resulting theses, papers or presentations to the institute (pswci@comwel.or.kr). Because of the no-transfer condition the raw files are not included here; this repository contains no data and no person-level outputs. Place the downloaded cohort folders under `DATA_ROOT` as described below.
 
-Data version: cohort 1, 5th-wave integrated long file V4 (`PSWCI_5TH_03_LONG_DATA_V4.sav`; V4 release of 2018-12-05, which corrected work ability for two respondents); cohort 2, `pswci2_05_long` (2022 release, waves 1–5); cohort 3, the 2024 integrated long file of waves 1–2 (`(4. 통합 데이터_long) 2024 PSWCI_3차 코호트 1-2차년도`); downloaded from https://www.pswci.or.kr/Data/Download.aspx [download date — authors to confirm].
+Data version: cohort 1, 5th-wave integrated long file V4 (`PSWCI_5TH_03_LONG_DATA_V4.sav`; V4 release of 2018-12-05, which corrected work ability for two respondents); cohort 2, `pswci2_05_long` (5th-wave integrated long file, 2022 survey; waves 1–5); cohort 3, the 2024 integrated long file of waves 1–2 (`(4. 통합 데이터_long) 2024 PSWCI_3차 코호트 1-2차년도`); downloaded from https://www.pswci.or.kr/Data/Download.aspx [download date — authors to confirm].
 
 ## Reproduce
 ```bash
@@ -54,7 +54,7 @@ Seeds are fixed (20261010); parallelism is capped at 4 workers.
 * For blind review, share an anonymised copy of this repository.
 
 ## Generative AI use
-Generative AI (Anthropic Claude: Opus 5.5, claude-opus-5-5, and Fable 5.1, claude-fable-5-1) proposed the research questions and analyses, wrote and ran this code (which produced all numerical results), searched and screened the literature, conducted an internal pre-submission review with AI-simulated reviewers and drafted the manuscript text; the text is under the authors' review before submission, and the authors are responsible for reviewing, editing and approving it and for verifying it. [Authors: update this statement after your own code review.]
+Generative AI (Anthropic Claude: Opus 5.5, claude-opus-5-5, and Fable 5.1, claude-fable-5-1) proposed the research questions and analyses, wrote and ran this code (which produced all numerical results), searched and screened the literature, conducted an internal pre-submission review with AI-simulated reviewers, carried out internal consistency audits of data, code, text and references, whose findings led to corrections, and drafted the manuscript text; the text is under the authors' review before submission, and the authors are responsible for reviewing, editing and approving it and for verifying it. [Authors: update this statement after your own code review.]
 
 ## License
 MIT (code only). Data are subject to the provider's terms.

@@ -1,9 +1,16 @@
 """
-vr_figures.py (version 2) — grayscale-safe figures from aggregated outputs (OUT_DIR/tables).
-Main: Fig. 1 framework + causal diagram; Fig. 2 heterogeneity (GATES, transport) and simulated power.
-Supplement (numbered by first citation in the main text since 2026-10-15): S1 participant flow, S2 propensity
-distributions, S3 estimands and dynamic profile with the equivalence band, S4 modifiers, S5 sensitivity analyses,
-S6 omitted-variable-bias contours.
+vr_figures.py (version 3) — grayscale-safe figures from aggregated outputs (OUT_DIR/tables).
+Since the condensation of the manuscript to the JKSCI page limit (2026-10-16/17) the main text has no figure; every
+figure is supplementary, numbered by first citation in the condensed main text:
+S1 participant flow, S2 propensity distributions, S3 assumed causal structure (former Fig. 1b), S4 evaluation pipeline
+(former Fig. 1a, redrawn at column width), S5 estimands and dynamic profile with the equivalence band, S6 GATES,
+transported GATES and simulated power (former Fig. 2), S7 modifiers, S8 sensitivity analyses, S9 omitted-variable-bias
+contours.
+2026-10-17 (consistency audit, fix:KSCI_P2): figS3_dag() and figS4_pipeline() ported from the paper folder's
+05_results/manuscript_build/condense_figures_2026-10-16.py (drawings unchanged), fig1_framework() removed, functions and
+file names renamed (fig2_heterogeneity_power -> figS6_gates_power, figS3_estimands_dynamic -> figS5_estimands_dynamic,
+figS4_modifiers -> figS7_modifiers, figS5_sensitivity -> figS8_sensitivity, figS6_ovb -> figS9_ovb). Run on the saved
+tables, the nine PNG files are byte-identical to the figures used by the manuscript; no number changed.
 """
 from __future__ import annotations
 
@@ -20,7 +27,8 @@ OUT = os.environ.get("OUT_DIR", "outputs")
 TAB = os.path.join(OUT, "tables"); FIG = os.path.join(OUT, "figures")
 os.makedirs(FIG, exist_ok=True)
 # 2026-10-15: minimum font sizes raised so that every label prints at >= 5.5 pt after the figures are scaled to the
-# 14.8 cm text width of the .docx (Fig. 1 about 0.85x, Fig. 2 about 0.8x, supplementary figures about 0.9x)
+# 14.8 cm text width of the .docx (former Fig. 2, now S6, about 0.8x; other supplementary figures about 0.9x; S3 and S4
+# are drawn at the 3.25 in column width and print unscaled)
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.titlesize": 8.5, "axes.labelsize": 8,
                      "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "legend.fontsize": 7.0, "axes.linewidth": 0.6,
                      "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 300, "pdf.fonttype": 42})
@@ -50,42 +58,45 @@ def arrow(ax, p, q, dashed=False, rad=0.0, color=INK):
                                                     connectionstyle=f"arc3,rad={rad}"))
 
 
-def fig1_framework():
-    # 2026-10-15: box text 6.8 pt (prints at about 5.6 pt when the figure is scaled to the 14.8 cm .docx text width);
-    # long lines rewrapped, boxes 2, 6 and 7 three lines high, figure 0.4 in taller. Wording aligned with the text:
-    # "covariates X (mostly pre-treatment; some recalled)", AUTOC (not RATE), main/auxiliary splits (not CDDF),
-    # AIPW (not DML), budget-constrained prioritisation, service use; X -> Y and U -> A arrows added in panel (b).
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 4.0), gridspec_kw=dict(width_ratios=[1.45, 1]))
-    ax = axes[0]; ax.set_xlim(0, 10); ax.set_ylim(1.1, 10.8); ax.axis("off")
-    ax.set_title("(a) Evaluation pipeline", loc="left")
+def figS4_pipeline():
+    """Panel (a) of the former fig1_framework at column width (82.5 mm): box text 6.8 pt (the figure prints at scale 1.0 in
+    the JKSCI column, so nothing prints below 6 pt); the three parallel boxes use 6.2 pt. Wording unchanged, lines rewrapped."""
+    fig, ax = plt.subplots(figsize=(3.25, 4.15))
+    ax.set_xlim(0, 10); ax.set_ylim(0.55, 11.05); ax.axis("off")
     fs = 6.8
-    box(ax, 5, 10.0, 9.8, 1.4, "1 Harmonisation: PSWCI cohorts 2 (care ended 2017) and 3 (2022),\n"
-        "survey + administrative data \u2192 workers with a disability grade (1-14)\n"
-        "\u2192 covariates X (mostly pre-treatment; some recalled)", fill="#eeeeee", fs=fs)
-    box(ax, 5, 8.25, 9.8, 1.35, "2 Nuisance learning: cross-fitted e(x), mu0(x), mu1(x) by LightGBM,\n"
-        "random forest, ridge-logistic and intercept-only learners,\n"
-        "short-stacked by log-loss \u2192 AIPW (DR) scores", fs=fs)
-    # fix round 2 (2026-10-15): the outer boxes are 3.15 wide with centres 1.65 / 8.35 (were 3.25 at 1.6 / 8.4, which
-    # put their outer borders outside xlim 0-10 so that they were clipped); inner edges and the middle box unchanged
-    for x, w, t in ((1.65, 3.15, "3 AIPW (doubly robust)\nATE, ATT, ATO\nTOST (\u00b15 pp)\npooled C2 + C3"),
-                    (5.0, 3.25, "4 CATE + calibration\ncausal forest;\nBLP, GATES, AUTOC\n(100 main/aux. splits)"),
-                    (8.35, 3.15, "5 Transport test\n(Algorithm 1)\nC2 forest \u2192\nC3 DR scores")):
-        box(ax, x, 6.1, w, 1.9, t, fs=fs)
-        arrow(ax, (x, 7.55), (x, 7.07))
-    arrow(ax, (5, 9.28), (5, 8.95))
-    box(ax, 5, 4.0, 9.8, 1.3, "6 Budget-constrained prioritisation: serve the top q = 5, 10, 20%\n"
-        "by predicted effect vs random allocation; top-ranked vs current users\n"
+    box(ax, 5, 10.2, 9.9, 1.6, "1 Harmonisation: PSWCI cohorts 2 (care ended 2017)\n"
+        "and 3 (2022), survey + administrative data → workers\n"
+        "with a disability grade (1-14) → covariates X\n"
+        "(mostly pre-treatment; some recalled)", fill="#eeeeee", fs=fs)
+    box(ax, 5, 8.25, 9.9, 1.6, "2 Nuisance learning: cross-fitted e(x), mu0(x),\n"
+        "mu1(x) by LightGBM, random forest, ridge-logistic\n"
+        "and intercept-only learners, short-stacked\n"
+        "by log-loss → AIPW (DR) scores", fs=fs)
+    arrow(ax, (5, 9.4), (5, 9.05))
+    fs3 = 6.2
+    for x, w, t in ((1.62, 3.14, "3 AIPW (doubly\nrobust): ATE, ATT,\nATO; TOST (±5 pp);\npooled C2 + C3"),
+                    (5.0, 3.14, "4 CATE + calibration:\ncausal forest; BLP,\nGATES, AUTOC (100\nmain/aux. splits)"),
+                    (8.38, 3.14, "5 Transport test\n(Algorithm 1):\nC2 forest →\nC3 DR scores")):
+        box(ax, x, 5.95, w, 2.0, t, fs=fs3)
+        arrow(ax, (x, 7.45), (x, 6.95))
+    box(ax, 5, 3.65, 9.9, 1.6, "6 Budget-constrained prioritisation: serve the top\n"
+        "q = 5, 10, 20% by predicted effect vs random\n"
+        "allocation; top-ranked vs current users\n"
         "at the same budget (internal, transported)", fs=fs)
-    arrow(ax, (5.0, 5.13), (5.0, 4.67)); arrow(ax, (8.35, 5.13), (7.6, 4.67))
-    box(ax, 5, 2.0, 9.8, 1.35, "7 Semi-synthetic simulation at the observed sample sizes:\n"
-        "keep X and A, simulate Y with known tau(x) (SD 0-15 pp)\n"
-        "\u2192 size, power and optimism of steps 4-6",
+    arrow(ax, (5.0, 4.95), (5.0, 4.45)); arrow(ax, (8.38, 4.95), (7.6, 4.45))
+    box(ax, 5, 1.45, 9.9, 1.45, "7 Semi-synthetic simulation at the observed sample\n"
+        "sizes: keep X and A, simulate Y with known tau(x)\n"
+        "(SD 0-15 pp) → size, power and optimism of steps 4-6",
         fill="#eeeeee", dashed=True, fs=fs)
-    arrow(ax, (5, 2.7), (5, 3.33), dashed=True, color=MID)
-    ax = axes[1]; ax.set_xlim(-0.25, 10.25); ax.set_ylim(-0.6, 10.2); ax.axis("off")
-    ax.set_title("(b) Assumed causal structure", loc="left")
-    # boxes 3.1 (outer columns), 2.9 (middle) and 4.2 (U) wide so that the 6 pt labels keep >= 4.5 pt clear of the
-    # borders; the outer columns sit at 1.4 / 8.6 so that the straight L -> Y arrow clears the corners of A and M
+    arrow(ax, (5, 2.18), (5, 2.85), dashed=True, color=MID)
+    fig.tight_layout(pad=0.2); save(fig, "figS4_pipeline")
+
+
+def figS3_dag():
+    """Panel (b) of the former fig1_framework (assumed causal structure), unchanged drawing."""
+    fig, ax = plt.subplots(figsize=(3.25, 3.3))
+    ax.set_xlim(-0.25, 10.25); ax.set_ylim(-0.6, 10.2); ax.axis("off")
+    fs = 6.8
     N = {"X": (1.4, 6.3, "X\ncovariates"), "A": (5.0, 6.3, "A\nservice use"), "Y": (8.6, 6.3, "Y\nemployed (W2)"),
          "S": (5.0, 9.0, "S\nother services"), "L": (1.4, 3.4, "L\nleft injury\nemployer"),
          "M": (5.0, 3.4, "M\nwave-1 status"), "U": (5.0, 0.8, "U  motivation,\nemployer willingness")}
@@ -97,24 +108,19 @@ def fig1_framework():
         xa, ya, _ = N[a]; xb, yb, _ = N[b]; dx, dy = xb - xa, yb - ya
         t = min((WD.get(a, W) / 2) / abs(dx) if dx else 1e9, (H / 2) / abs(dy) if dy else 1e9)
         return xa + dx * t, ya + dy * t
-    # L -> Y is drawn straight (rad 0): a downward bow clipped the top-left corner of the M box
     for a, b, rad in [("X", "A", 0), ("A", "Y", 0), ("X", "L", 0), ("L", "A", 0), ("A", "M", 0), ("M", "Y", 0),
                       ("S", "Y", 0), ("X", "S", 0), ("L", "Y", 0.0), ("U", "L", 0), ("U", "Y", 0.25)]:
         arrow(ax, ep(a, b), ep(b, a), dashed=a == "U", rad=rad, color=MID if a == "U" else INK)
-    # X -> Y (direct effect of the covariates on employment), arched over A and below S (added 2026-10-15)
     arrow(ax, (1.4, 7.03), (8.6, 7.03), rad=-0.2)
-    # U -> A (unmeasured confounding of service use), dashed, bowing right of M (added 2026-10-15)
     arrow(ax, (6.6, 1.53), (6.2, 5.57), dashed=True, rad=0.35, color=MID)
     ax.annotate("", xy=ep("A", "S"), xytext=ep("S", "A"),
                 arrowprops=dict(arrowstyle="<|-|>", mutation_scale=6, lw=0.6, ls=":", color=MID))
-    # possible mediator path: services delivered during care may precede separation (A -> L), drawn dotted
     arrow(ax, (4.2, 5.55), (2.4, 4.1), dashed=False, rad=-0.35, color=LIGHT)
-    # "?" sits beside the start of the grey arc, in the gap below A, so it does not lie on any line
     ax.text(4.55, 5.22, "?", fontsize=7, color=MID, ha="center", va="center")
-    fig.tight_layout(); save(fig, "fig1_framework")
+    fig.tight_layout(pad=0.2); save(fig, "figS3_dag")
 
 
-def fig2_heterogeneity():
+def figS6_gates_power():
     g = T("t_gates.csv"); s = T("sim_operating_characteristics.csv")
     # constrained layout keeps the left-aligned titles clear of the neighbouring panel's y-label
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 3.0), layout="constrained")
@@ -155,7 +161,7 @@ def fig2_heterogeneity():
     h, l = axes[2].get_legend_handles_labels()
     fig.legend(h, l, frameon=False, fontsize=7.0, loc="upper right", bbox_to_anchor=(1.0, -0.03), ncol=2,
                columnspacing=1.0, handlelength=1.8)
-    save(fig, "fig2_heterogeneity_power")
+    save(fig, "figS6_gates_power")
 
 
 def figS2_propensity():
@@ -189,7 +195,7 @@ def figS2_propensity():
     fig.tight_layout(); save(fig, "figS2_propensity")
 
 
-def figS6_ovb():
+def figS9_ovb():
     b = T("t_ovb_benchmarks.csv")
     # benchmark-label offsets in points, chosen so that labels clear the crosses, the axes and one another;
     # cohort 2 "Disability grade" goes below its cross because "Care duration" sits at the same cf_y to its right
@@ -213,10 +219,10 @@ def figS6_ovb():
             ax.annotate(name, (x, y), fontsize=6.4, xytext=OFF.get((c, name), (5, -2.5)), textcoords="offset points",
                         bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="none", alpha=1.0), zorder=5)
         ax.set_xlabel("cf_d"); ax.set_ylabel("cf_y"); ax.set_title(f"Cohort {c}: upper point bound of ATE (pp)", loc="left")
-    fig.tight_layout(); save(fig, "figS6_ovb")
+    fig.tight_layout(); save(fig, "figS9_ovb")
 
 
-def figS3_estimands_dynamic():
+def figS5_estimands_dynamic():
     e = T("t2_effects.csv"); dy = T("t_dynamic.csv")
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.8), gridspec_kw=dict(width_ratios=[1.2, 1]))
     ax = axes[0]
@@ -248,10 +254,10 @@ def figS3_estimands_dynamic():
     # one shared legend below both panels (the in-panel legend of (a) was crossed by the survey-weighted CI bar)
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, frameon=False, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=2, columnspacing=2.0)
-    save(fig, "figS3_estimands_dynamic")
+    save(fig, "figS5_estimands_dynamic")
 
 
-def figS4_modifiers():
+def figS7_modifiers():
     m = T("t_modifiers.csv")
     order = {"Age group": ["<=39", "40-49", "50-59", ">=60"], "Disability grade": ["1-7", "8-9", "10-12", "13-14"],
              "Firm size": ["<10", "10-99", ">=100"], "Employment status": ["Regular", "Non-regular"],
@@ -275,10 +281,10 @@ def figS4_modifiers():
     ax.invert_yaxis()
     ax.set_xlabel("Effect on employment at wave 2 (pp, 95% CI)\nsubgroups with fewer than 20 users not shown")
     ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
-    fig.tight_layout(); save(fig, "figS4_modifiers")
+    fig.tight_layout(); save(fig, "figS7_modifiers")
 
 
-def figS5_sensitivity():
+def figS8_sensitivity():
     s = T("t_sensitivity.csv"); s = s[~s["analysis"].str.startswith(("[Placebo]", "[Other"))].copy()
     # display labels (2026-10-15): the dated-separation rows of both cohorts share one line; the wave-1 version of L
     # is named by what it measures
@@ -299,10 +305,10 @@ def figS5_sensitivity():
                             label=f"Cohort {c}" if i == 0 else None)
     ax.axvspan(-MARGIN, MARGIN, color="#eeeeee", zorder=0); ax.axvline(0, color=INK, lw=0.5)
     ax.set_yticks(range(len(labs))); ax.set_yticklabels(labs, fontsize=6.6); ax.invert_yaxis()
-    # two-line label (as in S4): the one-line version ran past the right edge of the tight bounding box
+    # two-line label (as in S7, modifiers): the one-line version ran past the right edge of the tight bounding box
     ax.set_xlabel("ATE on employment at wave 2 (pp, 95% CI)\nshaded: \u00b15 pp")
     ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
-    fig.tight_layout(); save(fig, "figS5_sensitivity")
+    fig.tight_layout(); save(fig, "figS8_sensitivity")
 
 
 def figS1_flow():
@@ -323,8 +329,8 @@ def figS1_flow():
 
 
 if __name__ == "__main__":
-    for f in (fig1_framework, fig2_heterogeneity, figS1_flow, figS2_propensity, figS3_estimands_dynamic, figS4_modifiers,
-              figS5_sensitivity, figS6_ovb):
+    for f in (figS1_flow, figS2_propensity, figS3_dag, figS4_pipeline, figS5_estimands_dynamic, figS6_gates_power,
+              figS7_modifiers, figS8_sensitivity, figS9_ovb):
         try:
             f()
         except FileNotFoundError as ex:
