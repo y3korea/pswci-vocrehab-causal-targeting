@@ -342,3 +342,20 @@ Nothing above this heading was edited. Items 1-3 change code and were followed b
 7. Documentation only: the docstring of `vr_sim_check.py` now states the two differences of item 5(c) from the analysed
    procedure; supplementary figures are numbered in order of first citation (S1 flow, S2 propensity, S3 estimands,
    S4 modifiers, S5 sensitivity, S6 omitted-variable bias).
+
+### Addendum to amendment 12 (dated 2026-10-17; display numbering only, after the manuscript was condensed to the JKSCI page limit; no analysis, code, output or value changed)
+
+* The manuscript was condensed on 2026-10-16/17 so that the final JKSCI layout fits eight pages (done with generative
+  AI; author review pending). Results that left the main text are in the supplement with unchanged values, and the
+  displays were renumbered. Table and figure numbers in the amendments above refer to the earlier numbering:
+  main Table 1 (characteristics; item 12 of section 9 and item 6 above) is merged into Supplement Table S2; main
+  Table 2 (effects) is Table 1; main Table 3 (heterogeneity, transport, prioritisation) is Table 2; Supplement Tables
+  S1-S12 keep their numbers. Main Fig. 1(b) (causal diagram) is Supplement Fig. S3, Fig. 1(a) (pipeline) is Fig. S4
+  and Fig. 2 (GATES, transported GATES, power) is Fig. S6. The supplementary figures listed in item 7 above are now
+  S1 flow, S2 propensity, S5 estimands and dynamic profile, S7 modifiers, S8 sensitivity and S9 omitted-variable bias
+  (numbered by first citation in the condensed main text). Algorithm 1 stays in the main text.
+* `src/vr_figures.py` still writes the figures under their earlier file names (`fig1_framework`,
+  `fig2_heterogeneity_power`, `figS1_flow` ... `figS6_ovb`). The condensed manuscript uses copies redrawn or renamed by
+  the paper folder's `05_results/manuscript_build/condense_figures_2026-10-16.py` (outside this repository; same
+  aggregated tables; the two schematic panels contain no data). Porting that split to `vr_figures.py` is still open.
+* No analysis, model, setting or result changed, and nothing was re-run.
