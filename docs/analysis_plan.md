@@ -399,3 +399,21 @@ Nothing above this heading was edited. No analysis, model, setting, output or va
    section 4.1 (the planned alternative) instead of the planned primary LightGBM learner (`run_analysis.py`, section 3);
    version 1 ran both learners. Not recorded in amendments 9-12. The supplement already states that DoubleML uses random
    forests (Covariates paragraph; Table S7 title); its section S1 now also lists this deviation.
+
+### Addendum (dated 2026-10-17; documentation only, nothing re-run; extraction date of the cohort-2 wave-1 flags, fix:extraction-date)
+
+Nothing above this heading was edited. No analysis, model, setting, output or value changed. Added by generative AI
+(Anthropic Claude Opus 5.5, claude-opus-5-5) for review by the authors.
+
+1. The table at the top of this plan says that the cohort-2 wave-1 flag is "most plausibly" the April-2018 extraction
+   and that the 2018 guide is unreadable, and item 2 of the design consequences says that cohort-2 timing "rests on the
+   inference" that the wave-1 flag is the 2018.4 extraction. The 2018 cohort-2 wave-1 user guide (text layer not
+   extractable; read on rendered pages) prints "자료 추출 기준 시점: 2018. 4." for the disability-grade variables
+   (disa2, disa6, disa15; PDF p. 62, printed p. 52) and for the rehabilitation-service flag (service, with jobservice
+   and socservice; PDF p. 65, printed p. 55). The April-2018 extraction date of the wave-1 grade and service flags is
+   therefore documented, not inferred; the later waves were re-extracted each November (2019-2022 guides). The timing
+   assumption of item 2 holds as documented for both cohorts, and the dated version of L (separation before April 2018)
+   uses the documented date.
+2. The manuscript (III.2 and VI.3) and the Supplement Table S6 row label no longer call the date inferred, and the
+   comment on `EXTRACT_FRAME` in `src/vr_data.py` (and in the embedded module of the Colab notebook) now names the 2018
+   and 2023 user guides. Comment change only; `EXTRACT_FRAME` itself is unchanged.
