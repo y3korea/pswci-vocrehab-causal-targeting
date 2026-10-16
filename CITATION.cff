@@ -22,7 +22,7 @@ authors:
     given-names: "Myeong-Chul"
     orcid: "https://orcid.org/0009-0006-5063-1355"
     affiliation: "School of Software, Kyungwoon University, Gumi, Republic of Korea"
-version: 1.0.0
-date-released: 2026-10-15
+version: 1.0.1
+date-released: 2026-10-17
 license: MIT
 repository-code: "https://github.com/y3korea/pswci-vocrehab-causal-targeting"

@@ -389,3 +389,13 @@ Nothing above this heading was edited. No analysis, model, setting, output or va
    forests and 5-fold in the transport forests (section 4.3 specified LightGBM nuisances with cv = 5); not recorded in
    amendments 9-12. The within-cohort forests have 1,000 trees per split and the transport forests 2,000 trees
    (`TREES_CDDF`, `TREES_FULL` in `run_analysis.py`).
+
+### Addendum (dated 2026-10-17; documentation only, nothing re-run; second consistency sweep)
+
+Nothing above this heading was edited. No analysis, model, setting, output or value changed.
+
+1. Since version 3 (commit 5e25e98) the DoubleML IRM check (ATE, ATT), the omitted-variable-bias bounds and grid, the
+   confounding strength k* and all benchmarks, including job attachment L (wave 1), use the random-forest learner of
+   section 4.1 (the planned alternative) instead of the planned primary LightGBM learner (`run_analysis.py`, section 3);
+   version 1 ran both learners. Not recorded in amendments 9-12. The supplement already states that DoubleML uses random
+   forests (Covariates paragraph; Table S7 title); its section S1 now also lists this deviation.
