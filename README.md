@@ -25,6 +25,12 @@ the available sample sizes by semi-synthetic simulation.
    test (100 splits, 1,000 trees; 20 null and 20 non-null replicates).
 6. `src/vr_report.py` — small-cell suppression and derivation of every manuscript number (`tables/key_numbers.csv`).
 7. `src/vr_figures.py` — supplementary Figs. S1-S9 (grayscale) from the aggregated outputs (the condensed main text has no figure).
+8. `src/revision_r1_rules.py`, `src/revision_r1_outcome_measure.py`, `src/revision_r1_components_by_grade.py` — post hoc
+   analyses added at the first revision (2026-11-13) in response to the reviewers: the transported forests versus simpler
+   rankings and the profile of the forests' top 20% (Table 3; Sections V.3, VI.1-VI.2), outcome measurement by cohort
+   (Table 2; Section VI.3), and service components by disability-grade group (Section III.3; Table 2). They reuse the
+   modules above with the same seed and write aggregated results to `OUT_DIR/revision_r1/`. They do not apply the
+   small-cell suppression of `vr_report.py`; cells below 5 were suppressed when the numbers were entered in the manuscript.
 
 ## Data access
 The PSWCI microdata (산재보험패널조사) are public-use data released free of charge by the Labor Welfare Research Institute of the Korea Workers' Compensation & Welfare Service (근로복지공단 근로복지연구원). Anyone can download them from <https://www.pswci.or.kr/Data/Download.aspx> (button "산재보험패널 데이터 신청하기": online application with identity verification, then immediate download) after accepting the conditions of use: research purposes only (no commercial use), no lending or transfer to third parties, citation of the source ("Panel Study of Workers' Compensation Insurance, Korea Workers' Compensation & Welfare Service Labor Welfare Research Institute"), and notification of resulting theses, papers or presentations to the institute (pswci@comwel.or.kr). Because of the no-transfer condition the raw files are not included here; this repository contains no data and no person-level outputs. Place the downloaded cohort folders under `DATA_ROOT`. The code finds the files by name: a .sav file whose path contains `1차 코호트` and `LONG_DATA` (`PSWCI_5TH_03_LONG_DATA_V4.sav`), one whose path contains `2차 코호트` and `pswci2_05_long` (`pswci2_05_long.sav`), and one whose path contains `3차 코호트` and `(4. 통합 데이터_long)` (`(4. 통합 데이터_long) 2024 PSWCI_3차 코호트 1-2차년도.sav`). Folder names are free if they contain these substrings; folders whose names start with `original` are skipped.
@@ -41,6 +47,9 @@ python src/vr_sim.py            # about 20 min on 4 cores
 python src/vr_sim_check.py      # about 50 min on 4 cores
 python src/vr_report.py         # small-cell suppression + manuscript numbers
 python src/vr_figures.py
+python src/revision_r1_rules.py                 # first revision (post hoc); about 2-3 min
+python src/revision_r1_outcome_measure.py
+python src/revision_r1_components_by_grade.py
 ```
 Optionally set `PARQUET` to a pre-built harmonized file. `QUICK=1` runs a fast smoke test (not for reporting).
 Seeds are fixed (20261010); parallelism is capped at 4 workers.
@@ -58,7 +67,7 @@ Seeds are fixed (20261010); parallelism is capped at 4 workers.
 * For blind review, share an anonymised copy of this repository.
 
 ## Generative AI use
-Generative AI (Anthropic Claude: Opus 5.5, claude-opus-5-5, and Fable 5.1, claude-fable-5-1) proposed the research questions and analyses, wrote and ran this code (which produced all numerical results), searched and screened the literature, conducted an internal pre-submission review with AI-simulated reviewers, carried out internal consistency audits of data, code, text and references, whose findings led to corrections, and drafted and condensed the manuscript text; the text is under the authors' review before submission, and the authors are responsible for reviewing, editing and approving it and for verifying it. [Authors: update this statement after your own code review.]
+Generative AI (Anthropic Claude: Opus 5.5, claude-opus-5-5, and Fable 5.1, claude-fable-5-1) proposed the research questions and analyses, wrote and ran this code (which produced all numerical results), searched and screened the literature, conducted an internal pre-submission review with AI-simulated reviewers, carried out internal consistency audits of data, code, text and references, whose findings led to corrections, and drafted and condensed the manuscript text; the text is under the authors' review before submission, and the authors are responsible for reviewing, editing and approving it and for verifying it. The first-revision scripts (`src/revision_r1_*.py`, 2026-11-13) were likewise written and run by generative AI (Claude Opus 5.5, claude-opus-5-5) at the authors' request. [Authors: update this statement after your own code review.]
 
 ## License
 MIT (code only). Data are subject to the provider's terms.
