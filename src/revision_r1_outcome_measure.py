@@ -1,11 +1,12 @@
 """
 revision_r1_outcome_measure.py — descriptive check added at the first revision (2026-11-13; Reviewer 4, comment 9).
-Written and run by generative AI (Anthropic Claude Opus 5.5) at the authors' request.
+Written and run by generative AI (Anthropic Claude Opus 5.5).
 
 Among workers with a disability grade and a wave-2 outcome (the primary analysis populations), by cohort and service
 use: share still in the job reported at wave 1 (D001000 = 1; economic activity classified as of the interview),
 share answering the "last week" item D001001 (others; reference week = week before the interview in cohort 2, week
-containing 1 August 2024 in cohort 3), and the wave-2 employment rate (Y). Aggregated shares only.
+containing 1 August 2024 in cohort 3), and the wave-2 employment rate (Y). Aggregated shares and group sizes only
+(also printed). Docstring corrected on 2026-11-15 (generative AI, Anthropic Claude Opus 5.5; no code change).
 Run from the repository root:
     DATA_ROOT=/path/to/industrial_pannel python src/revision_r1_outcome_measure.py
 Aggregated outputs go to OUT_DIR/revision_r1/ (default outputs/revision_r1/, git-ignored).

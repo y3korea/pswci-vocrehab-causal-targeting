@@ -19,3 +19,10 @@ nb_outputs/
 nb_src/
 *.pkl
 *.joblib
+*.zsav
+*.por
+# local tool state and output folders of local AI-review tools (precaution; can contain absolute local paths)
+.claude/
+gemini_reviews/
+ai_reviews/
+deepseek_tasks/

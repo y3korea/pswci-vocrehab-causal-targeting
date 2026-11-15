@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite it as below."
-title: "Do Machine-Learned Targeting Rules Transport? Cross-Cohort Evaluation of Vocational-Rehabilitation Targeting in Two Korean Workers' Compensation Panels (analysis code)"
+title: "Forward Transport Not Established: Cross-Cohort Evaluation of Machine-Learned Vocational-Rehabilitation Targeting in Two Korean Workers' Compensation Panels (analysis code)"
 authors:
   - family-names: "Choi"
     given-names: "Wansuk"
@@ -18,11 +18,15 @@ authors:
     given-names: "Heejoon"
     orcid: "https://orcid.org/0009-0006-5101-9029"
     affiliation: "Department of Physical Therapy, College of Health Sciences, Kyungwoon University, Gumi, Republic of Korea"
+  - family-names: "Jang"
+    given-names: "Yusung"
+    orcid: "https://orcid.org/0000-0002-9770-3911"
+    affiliation: "Department of Physical Therapy, College of Nursing, Changshin University, Changwon, Republic of Korea"
   - family-names: "Park"
     given-names: "Myeong-Chul"
     orcid: "https://orcid.org/0009-0006-5063-1355"
     affiliation: "School of Software, Kyungwoon University, Gumi, Republic of Korea"
-version: 1.0.1
-date-released: 2026-10-17
+version: 1.1.0
+date-released: 2026-11-15
 license: MIT
 repository-code: "https://github.com/y3korea/pswci-vocrehab-causal-targeting"

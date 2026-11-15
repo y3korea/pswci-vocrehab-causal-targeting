@@ -2,8 +2,9 @@
 revision_r1_components_by_grade.py — descriptive check added at the first revision (2026-11-13; Reviewer 4, comment 2).
 Written and run by generative AI (Anthropic Claude Opus 5.5). Workers with a disability grade and a wave-2 outcome:
 users and service components (self-reported KCOMWEL-funded training, work-ability evaluation, administrative social
-rehabilitation), employment at wave 2 and separation before extraction, by grade group (1-12 vs 13-14) and cohort.
-Aggregated counts and shares only.
+rehabilitation), training among non-users and employment at wave 2, by grade group (1-12 vs 13-14) and cohort.
+Aggregated counts and shares only; they are not suppressed here (the output contains cells below 5, see the README).
+Docstring corrected on 2026-11-15 (generative AI, Anthropic Claude Fable 5.2 and Claude Opus 5.5; no code change).
 Run from the repository root:
     DATA_ROOT=/path/to/industrial_pannel python src/revision_r1_components_by_grade.py
 Aggregated outputs go to OUT_DIR/revision_r1/ (default outputs/revision_r1/, git-ignored).

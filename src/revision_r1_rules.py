@@ -1,25 +1,27 @@
 """
 revision_r1_rules.py — post hoc analyses added at the first revision (2026-11-13), in response to Reviewer 4
-(comments 5 and 6). Written and run by generative AI (Anthropic Claude Opus 5.5) at the authors' request.
+(comments 5 and 6). Written and run by generative AI (Anthropic Claude Opus 5.5).
 
 What it does (workers with a disability grade, employment at wave 2, cohorts 2 and 3):
   1. Re-creates the primary doubly robust (AIPW) scores and the two transported causal forests exactly as in
-     src/run_analysis.py (same seed, learners, 10 cross-fitting repetitions, 2,000 trees, cv = 5) and checks that the
-     published transport slopes (0.436 and 2.308) are reproduced.
+     src/run_analysis.py (same seed, learners, 10 cross-fitting repetitions, 2,000 trees, cv = 5) and logs the
+     transport slopes, which equal those of the main analysis (0.436 and 2.308).
   2. Compares the transported forest with simpler prioritisation rules in the target cohort:
-       - age group, older first (ties broken at random: tie-averaged statistics)
+       - age group, older first (ties: tie-averaged statistics, the expected value under random tie-breaking)
        - aged 60 or older first (binary)
        - source-cohort age-group effects (age-group means of the source-cohort DR scores)
        - disability grade, more severe first
        - linear DR-learner: OLS of source-cohort DR scores on the six planned modifiers
-     Metrics: AUTOC and TOC(20%) (pp; tie-averaged), bootstrap SE (500 resamples, same resamples for every rule, so
-     forest-minus-rule differences are paired), BLP slope where the score is an effect prediction.
+     Metrics: AUTOC, TOC(20%) and TOC(10%) (pp; tie-averaged), bootstrap SE (500 resamples, same resamples for every
+     rule, so forest-minus-rule differences are paired), BLP slope where the score is an effect prediction.
   3. How much of the forest ranking is age: Spearman correlation with age group, R^2 of the forest predictions on
      age-group dummies and on the six planned modifiers; AUTOC of the forest ranking within age groups.
-  4. Profile of target-cohort workers ranked in the top 20% by each transported forest (and by the age rule) vs the rest:
+  4. Profile of target-cohort workers ranked in the top 20% by each transported forest vs the rest:
      age, disability grade, occupation at injury (KSCO major group), employment status, industry, firm size, care
-     duration, injury type (shares only).
-Only aggregated results are written (CSV/JSON); no person-level rows are printed or saved.
+     duration, injury type and current service use (shares, and the counts behind them in a separate file).
+Only aggregated results are written (CSV files and a log); no person-level rows are printed or saved.
+Docstrings and one comment corrected on 2026-11-15 (generative AI, Anthropic Claude Fable 5.2 and Claude Opus 5.5;
+no code change).
 Run from the repository root (about 2-3 min on 4 cores):
     DATA_ROOT=/path/to/industrial_pannel python src/revision_r1_rules.py
 Aggregated outputs go to OUT_DIR/revision_r1/ (default outputs/revision_r1/, git-ignored).
@@ -123,8 +125,10 @@ def rule_stats(G, s):
 
 
 def boot_rule(G, s, boot=BOOT, seed=SEED):
-    """Same resampling sequence as vr_methods.toc_stats (integers, then a uniform jitter draw), so the forest's
-    AUTOC SE equals the published one and all rules share the same resamples (paired differences)."""
+    """Same resampling sequence as vr_methods.toc_stats (integers, then a uniform jitter draw), so all rules share the
+    same resamples (paired differences) and the forest's AUTOC and its SE agree with the main analysis to the printed
+    digits (ties are averaged here; there the point estimate keeps the sort order of ties and the bootstrap breaks
+    them by the jitter)."""
     rng = np.random.default_rng(seed); n = len(G); out = []
     for _ in range(boot):
         i = rng.integers(0, n, n); _ = rng.uniform(0, 1e-12, n)
@@ -236,7 +240,7 @@ R.to_csv(os.path.join(OUT, "r1_rules_target_metrics.csv"), index=False)
 D.to_csv(os.path.join(OUT, "r1_rules_forest_minus_rule.csv"), index=False)
 C.to_csv(os.path.join(OUT, "r1_forest_age_dependence.csv"), index=False)
 P.to_csv(os.path.join(OUT, "r1_top20_profile.csv"), index=False)
-# small-cell check for the profile (counts behind shares; nothing below 5 is reported as a share > 0 without a flag)
+# counts behind the profile shares, written so that cells below 5 can be checked before a share is reported
 cnt = P.assign(k_top=lambda d: (d["top20"] * d["n_top"]).round().astype(int), k_rest=lambda d: (d["rest"] * d["n_rest"]).round().astype(int))
 cnt[["source", "target", "variable", "k_top", "k_rest"]].to_csv(os.path.join(OUT, "r1_top20_profile_counts.csv"), index=False)
 log("DONE")

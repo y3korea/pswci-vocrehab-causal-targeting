@@ -417,3 +417,78 @@ Nothing above this heading was edited. No analysis, model, setting, output or va
 2. The manuscript (III.2 and VI.3) and the Supplement Table S6 row label no longer call the date inferred, and the
    comment on `EXTRACT_FRAME` in `src/vr_data.py` (and in the embedded module of the Colab notebook) now names the 2018
    and 2023 user guides. Comment change only; `EXTRACT_FRAME` itself is unchanged.
+
+### Addendum (dated 2026-11-15; documentation only; display change of 2026-10-19 and the first revision)
+
+Nothing above this heading was edited. This addendum records two earlier changes; no new analysis was run for it.
+Written by generative AI (Anthropic Claude Fable 5.2, claude-fable-5-2; checked, completed and committed with
+Anthropic Claude Opus 5.5, claude-opus-5-5) for review by the authors. It is not a numbered amendment section: the
+first-revision analyses were not planned, and Supplement S1 of the revised manuscript, which was finalised before this
+addendum was written, refers to the repository README for them (they are described there in Pipeline, item 8).
+
+1. Display change of 2026-10-19 (before the first submission; no analysis; not recorded here until now). The table of
+   effects ("Table 1" in the addendum to amendment 12) became main-text Fig. 1, a plot of its ten rows (26 estimates
+   with 95% and 90% confidence intervals); its values are in rows 1-10 of Supplement Table S6, its TOST p-values in
+   rows 6-8 and in the ATE row below row 10, and its definitions and list of post hoc analyses in the note of that
+   table. The heterogeneity, transport and prioritisation table ("Table 2" there) became Table 1. Fig. 1 was drawn on
+   2026-10-19 from the key-number table (`tables/key_numbers.csv`) by the paper folder's
+   `05_results/manuscript_build/make_main_fig1.py`; `src/vr_fig1_effects.py`, added with this addendum, is a port of
+   that script (drawing unchanged; byte-identical PNG, README Notes). The "Main Fig. 1(b)" and "Fig. 1(a)" of the
+   addendum to amendment 12 remain Supplement Figs. S3 and S4. The docstring of the unchanged `src/vr_figures.py`
+   still says that the main text has no figure, which held only from the condensation of 2026-10-16/17 to 2026-10-19.
+2. First-revision analyses (2026-11-13; in response to the reviewers; post hoc and exploratory; outside the plan written
+   before outcome modelling and its amendments; written and run by generative AI, Anthropic Claude Opus 5.5,
+   claude-opus-5-5, while it drafted the revision). Three scripts, all on workers with a disability grade and a wave-2
+   outcome in cohorts 2 and 3 (n = 2,383 and 3,016), import the unchanged modules and write aggregates only, to
+   `OUT_DIR/revision_r1/`; the outputs used are kept with the work files of the revision, outside the `05_results/` of
+   section 7, and the scripts run on 2026-11-13 differ from the committed ones only in the import path, the default of
+   `DATA_ROOT`, the output folder and the docstrings.
+   (a) `src/revision_r1_rules.py` recomputes the primary AIPW scores and both transported forests as `run_analysis.py`
+       does (seed 20261010, stacked learners, 10 x 5-fold cross-fitting, 2,000 trees, cv = 5); it logs the slopes of
+       the main analysis, 0.436 and 2.308, printed as 0.44 and 2.31 in Table 1. In each target cohort it compares the
+       forest with six simpler rankings (age group; aged 60 or older; source-cohort age-group effects; disability
+       grade; a linear model of the six planned modifiers; the forest within age groups) by tie-averaged AUTOC with 500
+       bootstrap resamples shared by all rankings, and adds BLP slopes of two rankings, the Spearman correlation of the
+       forest's predictions with age group and a profile of the forest's top 20% (age, grade, occupation at injury from
+       the wave-1 items C003002 and C003004, employment status, industry, firm size, care duration, injury type and
+       current service use). Reported: Table 3, both abstracts, Sections IV.3, V.3, VI.1, VI.2 and VII, Supplement S1;
+       not reported, e.g.: the rankings' TOC(10%) and TOC(20%), the R-squared values of the forest's predictions on age
+       group and on the six modifiers, some profile rows. The forest row of Table 3 uses the tie-averaged curve and
+       z = 1.96 and agrees with Table 1 to the printed digits (2.4 (-1.8, 6.5) and 8.5 (3.4, 13.7)); the BLP slopes
+       agree with those of the main analysis to 15 significant digits. The script was run twice on 2026-11-13; the
+       outputs of the first run were not used (they are kept with the work files of the revision): the second run
+       corrected the design matrix of the linear model (work record) and merged the profile rows "temporary" and
+       "self-employed", one of which had a cell of 1-4 workers.
+   (b) `src/revision_r1_outcome_measure.py` tabulates, by cohort and service use, workers still in their wave-1 job
+       (D001000), workers answering the "last week" item (D001001) and employment at wave 2: Table 2, Section VI.3.
+   (c) `src/revision_r1_components_by_grade.py` tabulates users, service components, training among non-users and
+       employment at wave 2 by cohort and grade group (1-12, 13-14); only the users' training shares are reported:
+       Table 2, Section III.3.
+   Scripts (b) and (c) fit no model and use no seed. Multiplicity (Supplement S1): the comparisons of (a) are
+   uncorrected and additional to the four calibration and twelve modifier tests of amendment 10.5; S1 lists the
+   one-sided p for AUTOC > 0 of the forest and the six rankings in the planned direction. Small cells (section 4.3):
+   the scripts do not apply the suppression of `vr_report.py`; the profile of (a) has no cell of 1-4 workers; the
+   output of (c), file and console, has two, of which the manuscript reports one, as "fewer than 5 users", with the
+   share next to it given as a range (18-20%). Other numbers that the revision added to the main text come from the
+   main analysis (`tables/key_numbers.csv`), read directly or derived (for example late users among non-users and the
+   shares of users and of the survey weight held by workers with a grade), or from the PSWCI user guides and
+   questionnaires, not from the scripts.
+3. Not re-run. Manuscript VI.3: "the transport test was not rerun without them" (late users). The main pipeline was not
+   re-run (last run 2026-10-15) and no earlier output changed; Fig. 1 is the file of the first submission. In git,
+   commit e77a25a (2026-11-14) added the three scripts and changed the README; the pipeline modules and the notebook
+   are as in commit f548441, whose only code change after tag v1.0.1 is the `EXTRACT_FRAME` comment recorded above.
+   The three scripts were run from the repository as a check on 2026-11-14 (message of commit e77a25a) and again on
+   2026-11-15, after their docstrings had been corrected without a change of code: five of the seven CSV files were
+   byte-identical to those of 2026-11-13, and a few cells of the other two differed by at most about 1e-15
+   (floating-point noise). This state was tagged v1.1.0.
+4. Revised manuscript: Fig. 1 and Table 1 as in item 1, new Tables 2 (differences between the cohorts) and 3 (item
+   2(a)), Algorithm 1. Supplement Tables S1-S12 and Figs. S1-S9 keep their numbers and values; the revision changed
+   the supplement's title, opening paragraph and section S1, the notes of Tables S2 and S10 and the labels of the two
+   transport rows of Table S12. Limitations moved from VI.3 to VI.4, after a new VI.3 (threats to the transport
+   interpretation); Table 2 gives the "last week" shares that the consistency-audit addendum of 2026-10-17 called "not
+   manuscript numbers". Title: "Forward Transport Not Established: Cross-Cohort Evaluation of Machine-Learned
+   Vocational-Rehabilitation Targeting in Two Korean Workers' Compensation Panels"; when first submitted: "Do
+   Machine-Learned Targeting Rules Transport? Cross-Cohort Evaluation of Vocational-Rehabilitation Targeting in Two
+   Korean Workers' Compensation Panels". The plan has working titles only (amendment 8.7).
+5. Supplement S1 of the revised manuscript and the README (Pipeline) describe the first revision. S1 says "described in
+   the repository README, not a numbered section of the plan"; this addendum was added afterwards.
